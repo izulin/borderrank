@@ -2,38 +2,47 @@
 
 **[Pathway](https://pathway.com/)** · 26 December 2026
 
-[Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Proof map](#proof-map) · [Lean formalization](formalization/README.md) · [Audit](formalization/audit.txt)
+[Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Proof map](main.pdf#page=9) · [Lean formalization](formalization/README.md)
 
-**The matrix multiplication exponent misses a growing factor in the
-cost of one product.** Let $S_N$ be the tensor for multiplying two
-$N\times N$ matrices. Its asymptotic rank is $N^\omega$. Over every field,
-[Theorem 1.1](main.pdf#page=2) gives absolute constants
-$c>1/11\,550$ and $C$ such that for all sufficiently large $N$,
-the geometric border rank satisfies
+Let $S_N$ be the tensor for multiplying two $N\times N$ matrices.
+Its asymptotic rank is $N^\omega$, where $\omega$ is the matrix
+multiplication exponent. **For one product, the geometric border rank
+$B(S_N)$ exceeds $N^\omega$ by a polylogarithmic factor.**
+
+Over every field, [Theorem 1.1](main.pdf#page=2) gives
+absolute constants $c,C>0$ such that for all sufficiently large $N$,
 
 $$
 N^\omega(\log N)^c \le B(S_N) \le C N^\omega\sqrt{\log N}.
 $$
 
-The lower bound rules out $O(N^\omega)$ multiplication gates in a
-[division-free circuit](formalization/BorderRank/SeparationRate.lean#L159)
-that computes every output entry as a formal polynomial. The upper
-bound counts terms in a degeneration. Extracting the exact product
-can take additional work.
+For **infinitely many powers of two** $N$, we prove the matching lower
+bound $B(S_N)=\Omega(N^\omega\sqrt{\log N})$. For $N=2^j$, the extra
+factor is $(\log N)^{1/2+o(1)}$ on a set of indices $j$ of natural
+density one. Whether the exponent $1/2+o(1)$ holds at every sufficiently
+large size remains open.
 
-Call the ratio $B(S_N)/N^\omega$ the overhead. At sizes $N=2^j$,
-the upper bound is sharp up to constants on a set
-of indices $j$ of positive lower logarithmic density. On a set of
-natural density one, the overhead is $(\log N)^{1/2+o(1)}$.
-Whether the exponent $1/2$ holds up to $o(1)$ at **every** large
-size remains open.
+What does this mean for algorithms? Suppose a division-free arithmetic
+circuit computes every entry of the product as a formal polynomial.
+Its $s$ multiplication gates give a [rank decomposition with at most $2s$ terms](formalization/BorderRank/Circuit.lean#L148).
+Since border rank is at most rank, the [circuit lower bound](formalization/BorderRank/SeparationRate.lean#L159)
+rules out $O(N^\omega)$ multiplication gates. The upper bound counts
+terms in a limiting formula. Recovering the exact product can take more work.
 
 ## Proof map
 
-The [diagram on page 9](main.pdf#page=9) gives three routes to
-Theorem 1.1. A batch of $r$ independent products is a direct sum of
-$r$ copies of the same tensor. All three tensor factors share the
-index that selects the copy.
+Why study batches to bound the cost of one product? Strassen's formula
+reduces one large product to seven smaller ones. A saving on a batch
+of seven can therefore make the large product cheaper.
+[Theorem 1.2](main.pdf#page=3) gives a converse. A sufficiently large
+saving on one square forces up the average cost per product in batches
+of smaller squares.
+
+The paper extends arithmetic tensor geometry to conversions between
+finite direct sums. In a batch of $r$ independent products, all three
+tensor factors share the index selecting one of the $r$ copies. The
+[proof diagram](main.pdf#page=9) traces how this shared index enters
+the three parts of Theorem 1.1.
 
 | Question | Main steps | Conclusion |
 | --- | --- | --- |
@@ -47,12 +56,21 @@ missing factors. A cheaper completion leaves more independent copies,
 which tightens the [count of exceptional shapes](main.pdf#page=31)
 and the [estimate for growing widths](main.pdf#page=38).
 
-For example, take an $N\times K$ by $K\times N$ product with
+## What changes for rectangular products?
+
+For an $N\times K$ by $K\times N$ product with $K=\sqrt N$, only a
+constant factor separates border rank from asymptotic rank.
+[Theorem J.1](main.pdf#page=36)
+and the [thin matrix multiplication bound](https://github.com/izulin/thinmatmul)
+place the border rank between $(1+\delta)N^2$ and $(2+o(1))N^2$
+for an absolute $\delta>0$.
+
+Now increase the middle dimension to
 $K=N^\beta=\sqrt N\,2^{(\log_2 N)^{3/4}}$. The construction gives
-overhead $O((\log N)^{1/4})$ above $N^{\omega(1,1,\beta)}$.
+an upper bound of $O(N^{\omega(1,1,\beta)}(\log N)^{1/4})$.
 Even if the batch size varies with $N$ up to $2^{\sqrt{\log_2 N}}$,
-an overhead of $o((\log N)^{1/4})$ per product is possible only on a
-density-zero set of indices $j=\log_2 N$.
+a smaller order per product is possible only on a
+[density-zero set](main.pdf#page=38) of indices $j=\log_2 N$.
 
 ## Results and Lean statements
 
@@ -60,7 +78,8 @@ Each theorem number links to the PDF and each Lean name to its
 declaration. The [full Lean proof map](formalization/PROOF-MAP.md)
 lists all parts, quantifiers and supporting lemmas. For a rectangular
 product $T$, write $P$ for its asymptotic rank and $D$ for the number
-of entries in the largest matrix.
+of entries in the largest matrix. The overhead is $B(T)/P$ for one
+product and $B(T^{\oplus r})/(rP)$ for a batch of $r$ products.
 
 | Result | Guarantee | Lean statements |
 | --- | --- | --- |
@@ -77,23 +96,49 @@ of entries in the largest matrix.
 | [4.5](main.pdf#page=7) | For $K=\sqrt N\,2^{(\log_2 N)^\alpha}$, quadratic cost for $0<\alpha\le1/2$ and a density bound for varying batches when $1/2<\alpha<1$ | [quadratic](formalization/BorderRank/AvailableRemaining.lean#L110), [curves](formalization/BorderRank/Manuscript.lean#L196), [quarter](formalization/BorderRank/Manuscript.lean#L218) |
 | [J.1](main.pdf#page=36) | A constant gap above $N^2$ at $K=\lceil\sqrt N\rceil$ and a quantitative bound below the threshold | [threshold_lower](formalization/BorderRank/Manuscript.lean#L228), [threshold](formalization/BorderRank/Manuscript.lean#L240), [threshold_tail](formalization/BorderRank/AvailableRemaining.lean#L121) |
 
-## Build
+## Related research
+
+[Thin Matrix Multiplication in O(N²) Time](https://github.com/izulin/thinmatmul)
+gives an upper bound of $N^\omega 2^{O((\log\log N)^2)}$ on square
+border rank. The [construction here](main.pdf#page=6) reduces the extra
+factor to $O(\sqrt{\log N})$. The lower bounds extend
+[arithmetic tensor geometry](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf)
+to finite tensor conversions. The [Lean proof map](formalization/PROOF-MAP.md)
+explains how the proofs use both earlier works.
+
+[More research at pathway.com](https://pathway.com/research/)
+
+<a id="build"></a>
+
+## Reproducing the results
 
 To typeset the paper, run `tectonic main.tex` or `latexmk -pdf main.tex`
 in this directory. The source includes the bibliography and figures.
 
-The [Lean verification guide](formalization/README.md#reproduce-the-checks)
-gives the toolchain and the pinned companion checkout for
-[thin matrix multiplication](https://github.com/izulin/thinmatmul).
-After setup, run the following command from this directory to build the
-proofs, audit their axioms and replay them in a fresh kernel.
+The [Lean 4 formalization](formalization/README.md) covers all eleven
+theorems and the circuit lower bound. The [proof map](formalization/PROOF-MAP.md)
+links each result to its Lean declaration.
+
+Install elan, Bash 4 or later and Python 3.10 or later. Follow the
+[setup instructions](formalization/README.md#reproduce-the-checks)
+to check out the pinned thin matrix multiplication proofs alongside
+this repository. From the repository root, run
 
 ```sh
 ./formalization/verify.sh --kernel
 ```
 
-The [appendix guide](formalization/PROOF-MAP.md#how-the-proof-follows-the-appendices)
-explains the direct spectral proof used in Appendix H and the specialization
-of Lemma K.1 used for Theorem 4.5.
+This builds the proofs from source, [audits their axioms](formalization/audit.txt)
+and replays them in a fresh Lean kernel.
 
-[Pathway research](https://pathway.com/research/)
+## Citation
+
+```bibtex
+@misc{pathway2026borderrank,
+  author = {{Pathway}},
+  title  = {Arithmetic Tensor Geometry at Finite Size: Stronger Lower Bounds for Matrix Multiplication},
+  year   = {2026},
+  note   = {Preprint, 26 December 2026},
+  url    = {https://github.com/izulin/borderrank}
+}
+```

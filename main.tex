@@ -34,21 +34,23 @@
 
 \begin{abstract}
 For square matrix multiplication with exponent $\omega$, we prove
-a growing separation between geometric border rank $B$ and
+a polylogarithmic separation between geometric border rank $B$ and
 asymptotic rank $N^\omega$. Over every field, for absolute constants
-$c>\frac{1}{11\,550}$ and $C$,
+$c,C>0$,
 \[
  N^\omega(\log N)^c\le B(\mm NNN)\le C N^\omega\sqrt{\log N}
  \qquad\text{for all sufficiently large }N.
 \]
 Thus no family of division-free arithmetic circuits computes the formal
 product with $O(N^\omega)$ multiplication gates. The upper bound improves
-the previous factor $2^{O((\log\log N)^2)}$ and is sharp up to constants
-infinitely often. This excludes a uniform $o(N^\omega\sqrt{\log N})$
-bound even if each size uses a different formula.
+the previous factor $2^{O((\log\log N)^2)}$. For infinitely many powers
+of two $N$, we prove the matching lower bound
+$B(\mm NNN)\ge c_0 N^\omega\sqrt{\log N}$ for an absolute $c_0>0$.
+This rules out a uniform $o(N^\omega\sqrt{\log N})$ bound even with
+a different formula at each size.
 
-We study the phase transition as the middle dimension $K$ in an
-$N\times K$ by $K\times N$ product crosses $\sqrt N$.
+For $N\times K$ by $K\times N$ products with $K=\sqrt N$,
+only a constant factor separates the two ranks.
 At $K=N^\beta=\sqrt N\,2^{(\log_2 N)^{3/4}}$, for example,
 $B(\mm NKN)=O(N^{\omega(1,1,\beta)}(\log N)^{1/4})$.
 Even if we batch $1\le r\le 2^{\sqrt{\log_2 N}}$ independent products
@@ -567,6 +569,15 @@ Appendix~\ref{sec:tracking} gives a quantitative bound. For $0<u\le1$,
 only $O(u\log X)$ powers of two $N\in[X,X^2)$ admit even one
 batch of $r\le2^{\sqrt{\log_2 N}}$ products with cost per product
 at most $uN^{\omega(1,1,\beta)}(\log N)^{1/4}$.
+
+\section*{Lean formalization}
+\addcontentsline{toc}{section}{Lean formalization}
+
+We have formalized all eleven theorems and the lower bound for
+division-free arithmetic circuits in Lean~4. The Lean sources, a
+\href{https://github.com/izulin/borderrank/blob/main/formalization/PROOF-MAP.md}{proof map}
+and \href{https://github.com/izulin/borderrank/tree/main/formalization}{instructions for checking the proofs}
+will be available at \mbox{\url{https://github.com/izulin/borderrank}}.
 
 \begingroup\small
 \begin{thebibliography}{CHNVZ25}\raggedright

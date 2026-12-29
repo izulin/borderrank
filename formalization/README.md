@@ -75,10 +75,11 @@ from source, and checks that [V2.lean](V2.lean) reaches every file under
 collects transitive axioms for each declaration in the three libraries
 and accepts only `propext`, `Classical.choice` and `Quot.sound`.
 It also prints the dependencies of each main theorem separately.
-The [recorded output](audit.txt) includes the SHA-256 hashes of the
-PDF and TeX source in this repository. The byline changed to Pathway
-after the audit. The source from the abstract onward is byte-for-byte
-identical to the reviewed manuscript.
+The hashes in the [audit record](audit.txt) identify the PDF and TeX
+source at [commit `dbb7d6f`](https://github.com/izulin/borderrank/tree/dbb7d6f19e8d476a3eda5f3e4382743e7969be70).
+The current manuscript revises the abstract and adds the Lean
+formalization section. The theorem statements, proofs and Lean sources
+are unchanged.
 
 ## Read the formal statements
 
