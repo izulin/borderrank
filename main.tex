@@ -1,0 +1,3215 @@
+% Build with tectonic main.tex or latexmk -pdf main.tex.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype,xcolor}
+\usepackage{thm-restate}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\newcommand{\paperauthor}{Pathway}
+\hypersetup{linktoc=all,bookmarksdepth=2,
+  pdfauthor={\paperauthor},
+  pdftitle={Arithmetic Tensor Geometry at Finite Size: Stronger Lower Bounds for Matrix Multiplication}}
+\setcounter{tocdepth}{2}
+\DeclareRobustCommand{\eR}[1]{\hyperref[#1]{\textup{(\ref*{#1})}}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\asymrank}{\widetilde{\mathrm R}}
+\newcommand{\mm}[3]{\langle #1,#2,#3\rangle}
+\setlength{\emergencystretch}{2em}
+\renewenvironment{abstract}{\small\noindent\textbf{\abstractname.}\enspace}{\par}
+\raggedbottom
+\begin{document}
+\pdfbookmark[1]{Arithmetic Tensor Geometry at Finite Size: Stronger Lower Bounds for Matrix Multiplication}{start}
+
+{\centering
+{\Large Arithmetic Tensor Geometry at Finite Size:\par}
+{\large Stronger Lower Bounds for Matrix Multiplication\par}
+\smallskip
+\vspace{6pt}
+{\paperauthor\par}
+\vspace{6pt}
+{\small\itshape 26 December 2026\par}
+}\smallskip
+
+\begin{abstract}
+For square matrix multiplication with exponent $\omega$, we prove
+a growing separation between geometric border rank $B$ and
+asymptotic rank $N^\omega$. Over every field, for absolute constants
+$c>\frac{1}{11\,550}$ and $C$,
+\[
+ N^\omega(\log N)^c\le B(\mm NNN)\le C N^\omega\sqrt{\log N}
+ \qquad\text{for all sufficiently large }N.
+\]
+Thus no family of division-free arithmetic circuits computes the formal
+product with $O(N^\omega)$ multiplication gates. The upper bound improves
+the previous factor $2^{O((\log\log N)^2)}$ and is sharp up to constants
+infinitely often. This excludes a uniform $o(N^\omega\sqrt{\log N})$
+bound even if each size uses a different formula.
+
+We study the phase transition as the middle dimension $K$ in an
+$N\times K$ by $K\times N$ product crosses $\sqrt N$.
+At $K=N^\beta=\sqrt N\,2^{(\log_2 N)^{3/4}}$, for example,
+$B(\mm NKN)=O(N^{\omega(1,1,\beta)}(\log N)^{1/4})$.
+Even if we batch $1\le r\le 2^{\sqrt{\log_2 N}}$ independent products
+with $r$ chosen separately at each size, a smaller order per product
+is possible only on a density-zero set of integer values of $\log_2 N$.
+
+We prove the lower bounds by extending arithmetic tensor geometry
+to finite conversions between direct sums of tensors.
+\end{abstract}
+
+\section{Introduction and main results}\label{sec:results}
+
+The usual algorithm for two $N\times N$ matrices takes $N^3$
+multiplications, $N$ per output entry. Strassen \cite{strassen} used seven
+instead of eight for a $2\times2$ product. Recursing on blocks gives
+$O(N^{\log_2 7})$ field operations.
+
+How far can the exponent fall? Let $\omega$ be the infimum of $s$
+for which $O(N^s)$ field operations suffice. OpenAI's upper bound
+$\omega\le9/4$ over $\mathbb C$ \cite{upper} extends to every field
+\cite{lu,avz}. The matching lower bound \cite{mm} gives $\omega=9/4$.
+The rectangular upper bounds \cite{rect,avz} also match the lower
+bound \cite{vw} for every fixed shape (Section~\ref{sec:matrix}).
+
+Yet $N^{9/4}$ and $N^{9/4}\log N$ have the same exponent.
+Can division-free arithmetic circuits multiply in $O(N^{9/4})$
+operations, or is a growing factor unavoidable?
+
+Each of Strassen's seven multiplications pairs a linear form in the
+entries of $X$ with one in the entries of $Y$. Linear combinations
+of the seven products give all four entries of $XY$. For general $N$,
+the minimum number of products in such a formula is the \emph{rank}
+$\mathrm R(S_N)$. The tensor $S_N$ records each entry $(XY)_{ik}$
+as the coefficient of $Z_{ki}$ in
+\[
+ S_N=\mm NNN,\qquad S_N(X,Y,Z)=\sum_{i,j,k=1}^N X_{ij}Y_{jk}Z_{ki}.
+\]
+
+\paragraph{Why allow limits?}
+Suppose $q$ products give $XY+tE(t)$, with $E(t)$ polynomial in $t$.
+Negative powers of $t$ in individual terms may cancel only in the
+sum, so we cannot simply set $t=0$. But if the output has degree $d$,
+then $m$ levels of recursion with the same $t$ give degree at most $md$.
+Interpolating at $md+1$ distinct nonzero points over the algebraic
+closure recovers the exact product of side $N^m$ using at most
+$(md+1)q^m$ products of linear forms.
+
+The \emph{geometric border rank} $B(S_N)$ counts products when we
+allow such limits. Over the algebraic closure it is the least $q$ for
+which $S_N$ lies in the Zariski closure of tensors of rank at most $q$.
+Taking $m$th roots removes the interpolation factor. Both ranks have
+the same growth rate, the \emph{asymptotic rank} \cite[Corollary~1.2]{mm},
+\[
+  \asymrank(S_N)=\lim_{m\to\infty}\mathrm R(S_{N^m})^{1/m}
+       =N^\omega\le B(S_N)\le\mathrm R(S_N).
+\]
+We prove that even $B(S_N)$ exceeds $N^\omega$ by a growing factor.
+We also bound the cost of computing $r$ independent matrix products
+together. Their tensor is the direct sum $S_N^{\oplus r}$.
+
+\begin{theorem}[Separation from asymptotic rank]\label{thm:square}
+Over every field, for absolute constants $c>\frac{1}{11\,550}$ and $C$,
+\[
+       N^\omega(\log N)^c\le B(\mm NNN)\le C N^\omega\sqrt{\log N}
+                     \qquad\text{for all sufficiently large }N .
+\]
+Fix a field and write $N=2^j$. Then $B(S_N)=N^\omega(\log N)^{1/2+o(1)}$
+outside an exceptional set containing only $O(m/\ln m)$ of the first
+$m$ positive integers $j$.
+
+For every sufficiently large $K$, at least $9/10$ of the integers
+$1\le k\le K$ have the following property. For at least $9/10$ of
+the integers $1\le j\le 2^k$, the upper bound is sharp up to
+constants and $B(S_N^{\oplus r})\gtrsim rN^\omega\sqrt{\log N/(1+\log r)}$
+holds simultaneously for all $r\ge1$.
+\end{theorem}
+
+Does $B(S_N)\ge N^\omega(\log N)^{1/2-o(1)}$ hold for every sufficiently large integer $N$?
+
+\paragraph{Consequences for algorithms.}
+Computing $XY$ requires $\Omega(N^\omega(\log N)^c)$ multiplications
+even if a division-free circuit freely mixes entries of $X$ and $Y$.
+We require each output to equal the corresponding entry of $XY$ as
+a polynomial in the inputs.
+
+Rank counts products of a linear form in $X$ and a linear form in $Y$.
+A circuit can multiply any two earlier results. Why does the rank
+bound still apply? Every output term contains one entry of each matrix.
+If both come from the same input of a multiplication gate, the other
+input contributes only a constant, rescaling a sum already available.
+All terms with $X$ from the left and $Y$ from the right add up to
+one product of linear forms. Reversing the roles gives at most one
+more. Addition and subtraction only take linear combinations.
+Thus $s$ multiplication gates supply at most $2s$ such products
+for all outputs together, so
+\[
+          2s\ge\mathrm R(S_N)\ge B(S_N)\ge N^\omega(\log N)^c .
+\]
+The argument leaves open nonalgebraic algorithms and circuits required
+to agree with $XY$ only as functions over a finite field. The border-rank
+upper bound counts terms in a degeneration. Recovering the exact product
+may require more operations.
+
+\paragraph{Why compare direct sums?}
+Each matrix index in $X_{ij}Y_{jk}Z_{ki}$ occurs twice. The index of
+a scalar multiplication occurs in all three factors. Arithmetic
+tensor geometry prices each pattern of sharing. A direct comparison
+gives only $N^\omega$. We permute bits of the scalar index independently
+in the three factors. Matching permutations preserve the product.
+Controlling mismatches costs a constant factor at each of
+$\Theta(\log\log N)$ scales, giving a power of $\log N$.
+
+The same argument applies when a formula mixes $r$ independent
+pairs of matrices and returns all $r$ products. For absolute constants
+$\lambda>0$, $c'>\frac{1}{11\,550}$ and all $N,r\ge1$ we prove
+\begin{equation}\label{eq:batch-lower}
+ B(S_N^{\oplus r})
+    \ \ge\ rN^\omega\left(1+\lambda\frac{\log N}{1+\log r}\right)^{c'} .
+\end{equation}
+For $N>1$, Strassen's speedup theorem \cite[Corollary~27]{alman-li}
+already gives $B(S_N^{\oplus r})>rN^\omega$ since $rN^\omega>rN^2$.
+By \eR{eq:batch-lower}, keeping the cost per product within a constant
+factor of $N^\omega$ requires $r=N^{\Omega(1)}$. A factor tending to
+one requires $r$ to grow faster than every fixed power of $N$.
+For $r=1$ we absorb the constant by taking $c<c'$ in Theorem~\ref{thm:square}.
+
+\paragraph{Where the square root comes from.}
+To improve the previous bound $N^\omega 2^{O((\log\log N)^2)}$
+\cite[Theorem~1.4]{thin}, we split a polynomial product repeatedly.
+The three matrix dimensions grow at random rates. We adjust the
+split proportions to correct two independent errors in their ratios.
+With $s$ units of log size left, we charge for the remaining error
+by a quadratic function. Including its change, a step of duration $h$
+costs $h/(2s)$ in expected log price to first order. Summing gives
+$\tfrac12\ln\ln N+O(1)$, hence the factor $\sqrt{\log N}$.
+
+Two factors see which branch a split takes. For the third, we record
+the choice in an auxiliary bivariate polynomial using the slope of a
+monomial's exponent vector. We reuse the polynomial and trade spare
+copies for extra length in the main polynomial, keeping the total
+communication cost bounded (Appendices~\ref{sec:selector} and~\ref{sec:live}).
+
+\paragraph{Is the logarithmic exponent $1/2$ necessary at every size?}
+Cheap batches of smaller products would suffice.
+Strassen's formula \cite{strassen} uses seven half-size products.
+In general, grouping the $B(S_M)$ terms of an outer formula in
+batches of $r$ and padding the last gives
+\cite{schonhage} \cite[Lemma~5.5]{alman-yu}
+\begin{equation}\label{eq:batch}
+ B(S_{MN})\le
+ \left\lceil\frac{B(S_M)}r\right\rceil B(S_N^{\oplus r}).
+\end{equation}
+Conversely, a saving on one large square forces up the average cost
+of smaller batches (Theorem~\ref{thm:trade}). At size $2^j$ take the
+least overhead per product among batches of at most $P_j$ copies,
+\[
+ P_j=2^{\omega j},\qquad
+ b_j=\min_{1\le r\le P_j}\frac{B(S_{2^j}^{\oplus r})}{rP_j}.
+\]
+Weights $1/j$ give each interval $[k,2k)$ comparable weight in
+the geometric mean of the $b_j$.
+
+\begin{restatable}[One square and the cost of batches]{theorem}{batchmean}\label{thm:mean}
+Over every field, as $m\to\infty$,
+\[
+ G_m=\left(\prod_{j=1}^m b_j^{1/j}\right)^{1/Z_m}
+ \ge \sqrt2-o(1),\qquad Z_m=\sum_{j=1}^m\frac1j.
+\]
+\begin{enumerate}\renewcommand\labelenumi{(\roman{enumi})}
+\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
+\item For fixed $\delta>0$, if $B(S_{2^m})\le P_m m^{1/2-\delta}$ then
+$G_m\gtrsim_\delta m^{\delta^2}$.
+\item If $G_m=m^{o(1)}$, then
+$B(\mm NNN)=N^\omega(\log N)^{1/2+o(1)}$ for all large $N$.
+\end{enumerate}
+\end{restatable}
+
+Thus $b_j\le C+o(1)$ requires $C\ge\sqrt2$. Whether $G_m=m^{o(1)}$
+is open. Even growth as a power of $\log m$ would settle the exponent.
+
+\section{Arithmetic tensor geometry at finite size}\label{sec:geometry}
+
+How much of the cost of a direct sum comes from the index shared by
+all three factors? We work over an algebraic closure and take tensors
+in ratios to be nonzero. We use $\ln$ for natural logs and $\log$
+when the base is immaterial. Write $S\unrhd T$ if $T$ lies in the
+Zariski closure of the images of $S$ under linear maps on its three
+spaces (legs). The tensor
+$U_r=\sum_{s=1}^r e_s\otimes e_s\otimes e_s$ encodes the copy index, so
+\[
+ T^{\oplus r}=U_r\otimes T,\qquad B(T)=\min\{a:U_a\unrhd T\}.
+\]
+
+A spectral point $f$ assigns a nonnegative \emph{price} to each tensor.
+It takes $U_1$ to one, adds on direct sums, multiplies on tensor products
+and cannot increase under linear maps on the legs. Identifying legs gives
+$f(S+T)\le f(S)+f(T)$. The sets $\{T:f(T)\le L\}$ are Zariski closed in each format
+\cite[Corollary~2.4]{chnvz} \cite[Lemma~3.11]{zhou}.
+Thus $S\unrhd T$ implies $f(S)\ge f(T)$, and some image of $S$ meets
+any strict lower bound on $f(T)$.
+
+Applying $f$ to a rank decomposition of $T^{\otimes m}$ gives
+$f(T)\le\lim_{m\to\infty}\mathrm R(T^{\otimes m})^{1/m}=\asymrank(T)$.
+For $U_a\unrhd S_N^{\oplus r}$, the comparison $a\ge r f(S_N)$
+stops at $rN^\omega$. To go further we apply $f$ to intermediate
+tensors obtained by permuting the copy index.
+
+\paragraph{The cost of a shared bit.}
+Bryant and Tupper \cite[Theorem~5]{bt} compare a bit shared by two legs
+with one shared by all three. The latter has log price $\log_2 f(U_2)=1$.
+For a pair the log price is the distance between the two sites.
+
+Following OpenAI \cite{atg,eg}, place the legs at the tips of the contact
+tripod of Vassilevska Williams \cite[Lemma~3]{vw}. Normalize its arms
+$h_i>0$ by $\sum_i h_i=1+A$, where $A=(\sum_i1/h_i)^{-1}$.
+A \emph{wire} of size $q$ between sites at distance $d$ is a shared
+index of price $q^d$. Since local maps are free, sending the indices
+of $Y$ from the center gives
+\[
+ f(Y)\le M_h(Y)=\prod_i D_i^{h_i},
+ \qquad \Delta(Y)=1+\ln\frac{M_h(Y)}{f(Y)} ,
+\]
+where $D_i$ are leg dimensions, which we may take to be flattening ranks.
+The gap $\Delta(Y)$ is one at equality. Matrix products attain the
+\emph{center bound} $M_h$ since the wire opposite leg $i$ has exponent
+$p_i=\sum_{j\ne i}h_j$, so $A=\tfrac12\sum_i p_i-1$.
+
+At $h_i=3/8$ a bit shared by two legs has log price $3/4$.
+Compare $S_N$ with $N^2$ independent scalar multiplications $U_{N^2}$.
+Both have leg dimensions $N^2$ and center bound $N^{9/4}$.
+The three wires give $f(S_N)=(N^{3/4})^3=N^{9/4}$.
+The common index gives $f(U_{N^2})=N^2$.
+
+Taking $r$ copies multiplies price by $r$ and the center bound by $r^{1+A}$,
+adding $A\ln r$ to the gap. How much can a degeneration reduce this
+gap while retaining a fixed fraction of the price?
+
+\newcommand{\compressionlower}{%
+ \frac{r f(S)}{f(V)}\ \gtrsim\
+ \left(1+\frac{A\rho\log r}{\Delta(V)^2}\right)^c}
+\newcommand{\compressionupper}{%
+ U_r\otimes K\unrhd Z,\qquad f(Z)\gtrsim r f(K),\qquad
+ \Delta(Z)\lesssim 1+A\sqrt{\log r}}
+\begin{theorem}[Optimal compression of direct sums]\label{thm:sharp}
+Put $\rho_i=A/h_i$ and $\rho=\min_i\rho_i$.
+Both bounds are uniform in the arms and $r\ge1$.
+\begin{enumerate}\renewcommand\labelenumi{(\theenumi)}\setlength{\itemsep}{1pt}
+\item\label{thm:escape} For some absolute $c>\frac{1}{11\,550}$, every $U_r\otimes S\unrhd V$ satisfies
+\begin{equation}\label{eq:single}
+ \compressionlower .
+\end{equation}
+\item\label{lem:labels} There are a matrix product $K$ and a tensor $Z$ with
+\[
+ \compressionupper .
+\]
+\end{enumerate}
+\end{theorem}
+
+Since $A\le\rho\le3A$, retaining a constant fraction of $r f(S)$
+in \eR{eq:single} forces $\Delta(V)\gtrsim 1+A\sqrt{\log r}$.
+Appendix~\ref{sec:divergence} proves this by moving the maps inward
+along the arms to bound the cost of mismatched permutations.
+Appendix~\ref{sec:labels} attains the bound by splitting a polynomial
+product. The leading fluctuations cancel because $h_i\rho_i=A$
+on every leg.
+
+\section{The cost of converting direct sums}\label{sec:conversion}
+
+For $X^{\oplus a}\unrhd Y^{\oplus b}$, applying \eR{eq:single}
+directly incurs a gap $\Delta(Y)+A\ln b$. Tensoring with the auxiliary
+product lets us compress the output index for \emph{any} $Y$, reducing
+the extra term to $O(1+A\sqrt{\log b})$. In both theorems write
+\[
+       \eta=\frac{a f(X)}{b f(Y)},\qquad d=\Delta(Y)+A\sqrt{\log b}.
+\]
+
+\begin{theorem}[Converting direct sums]\label{thm:conversion}
+Every such conversion satisfies
+$\eta\gtrsim(1+A^2\log a/d^2)^c$ for an absolute $c>\frac{1}{11\,550}$.
+If $f(Y)=M_h(Y)$ and $a\ge b$, then for some absolute $\lambda>0$,
+\begin{equation}\label{eq:strict}
+ \eta\ \ge\ \left(1+\lambda\,\frac{\log(a/b)}{A^{-2}+\log b}\right)^c .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Take $K,Z$ from Theorem~\ref{thm:sharp}\,(\ref{lem:labels}) for $b$ copies.
+Set $W=X\otimes K$ and $V=Y\otimes Z$. We will reuse this compression
+whenever several formulas have the same output factor $U_b\otimes Y$.
+For any input count $l$ and extra output $T$ it gives
+\begin{equation}\label{eq:compress}
+ U_l\otimes X\unrhd T\otimes U_b\otimes Y
+ \quad\Longrightarrow\quad U_l\otimes W\unrhd T\otimes V .
+\end{equation}
+Indeed leave $K$ untouched until all outputs are present, then use
+$U_b\otimes K\unrhd Z$. Since $M_h$ and $f$ multiply,
+\[
+ \Delta(V)=\Delta(Y)+\Delta(Z)-1\lesssim d,\qquad
+ \frac{a f(W)}{f(V)}=\eta\,\frac{b f(K)}{f(Z)}\lesssim\eta .
+\]
+For $l=a$ and $T=U_1$, \eR{eq:single} and $\rho\ge A$ give the first bound.
+
+To detect a small excess over one, reuse the conversion. Start with
+a demand for $m_0=b^2$ outputs and put $m_{i+1}=a\lceil m_i/b\rceil$.
+For $a>b$, apply the conversion to one factor at a time, in groups
+of $a$ copies, discarding surplus outputs. Then
+\[
+ U_{m_k}\otimes X^{\otimes k}\unrhd U_{b^2}\otimes Y^{\otimes k},
+ \qquad b^2\le\frac{m_k}{(a/b)^k}\le b^2+\frac b{1-b/a}\le3b^2 .
+\]
+The last inequality uses $a\ge b+1$. Thus rounding costs at most
+a factor three over the entire iteration. Since $\Delta(Y^{\otimes k})=1$,
+the first bound gives, for some absolute $\kappa>0$,
+\[
+ 3\eta^k\ge \kappa(1+kz)^c,\qquad z=\frac{\log(a/b)}{A^{-2}+\log b}.
+\]
+Here $(1+A\sqrt{2\log b})^2\le4(1+A^2\log b)$.
+For large $z$, $k=1$ gives \eR{eq:strict} with sufficiently small
+$\lambda$. On the remaining bounded range $z>0$, take
+$k=\lceil Q/z\rceil$ with $\kappa(1+Q)^c\ge6$. Then
+$\ln\eta\ge(\ln2)/k\gtrsim z$, giving \eR{eq:strict} after decreasing
+$\lambda$. For $a=b$ use $\eta\ge1$.
+\end{proof}
+
+\begin{proof}[Proof of \eR{eq:batch-lower}]\phantomsection\label{proof:square}
+Take $X=U_1$, $Y=S_N$, $b=r$ and $a=B(S_N^{\oplus r})\ge rN^\omega$.
+At the symmetric placement $A=1/8$ and $f(S_N)=M_h(S_N)=N^\omega$,
+so \eR{eq:strict} gives the claim after rescaling $\lambda$.
+\end{proof}
+
+\paragraph{One conversion constrains many sizes.}
+Repeating a batch of $r\le a$ squares $\lceil a/r\rceil$ times
+and discarding the surplus gives $a$ products at less than twice
+the cost per product. With $n$ scalar multiplications in total,
+\[
+ U_n\otimes X\ \unrhd\ S_N\otimes U_a\otimes X\
+                \unrhd\ S_N\otimes U_b\otimes Y .
+\]
+The common factor $U_b\otimes Y$ lets us compare different sizes $N$.
+
+\begin{restatable}[Tensor conversions and batching]{theorem}{conversiontrade}\label{thm:trade}
+At the symmetric placement, for $X^{\oplus a}\unrhd Y^{\oplus b}$,
+put
+\[
+ C_j(a)=\min_{r\ge1}\sqrt{1+\ln_+(r/a)}\,
+        \frac{B(S_{2^j}^{\oplus r})}{rP_j},\qquad
+ \ln_+ x=\max(0,\ln x).
+\]
+For every interval $I$ of $M$ consecutive positive integers,
+\begin{equation}\label{eq:reciprocal}
+ \sum_{j\in I}\frac1{C_j(a)^2}
+       \ \lesssim\ \eta^2d^2\ln(2+M/d^2).
+\end{equation}
+The implicit constant is absolute.
+\end{restatable}
+
+Thus batches up to $a$ carry no penalty. Appendix~\ref{sec:comparison}
+proves the estimate. Appendix~\ref{sec:mean} takes $U_a\unrhd S_{2^m}$
+at $a=B(S_{2^m})$ for Theorem~\ref{thm:mean}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:square}]\phantomsection\label{proof:both}
+The every-size bounds are \eR{eq:batch-lower} and Theorem~\ref{thm:construct}.
+Apply \eR{eq:reciprocal} to $U_1\unrhd U_1$, so $\eta=d=1$.
+Since $C_j(1)\le B(S_{2^j})/P_j\lesssim\sqrt j$, for $M\ge2$,
+\[
+ \sum_{j=1}^M\frac1{C_j(1)^2}\asymp\ln M,\qquad
+ \sum_{\substack{j\le M\\ C_j(1)<u\sqrt j}}\frac1j\lesssim u^2\ln M.
+\]
+Let $f_k$ be the fraction of $1\le j\le 2^k$ with $C_j(1)<u\sqrt j$.
+Each such $j$ contributes at most $2/j$ to $\sum_{k=1}^K f_k$ by
+geometric summation. Thus $\sum_{k=1}^K f_k\lesssim u^2 K$.
+Choose $u>0$ so the sum is at most $K/100$. Then $f_k>1/10$
+for at most $K/10$ indices $k$.
+
+Only $O(M/\ln M)$ indices in $[M,2M)$ have $C_j(1)<\sqrt M/\ln M$.
+Summing over dyadic blocks gives $O(m/\ln m)$ exceptions.
+\end{proof}
+
+\section{Rectangular products and the middle dimension}\label{sec:matrix}
+
+Write $\mm uvw$ for multiplication of a $u\times v$ matrix by a
+$v\times w$ matrix, rounding sides up. By cyclic symmetry
+$B(\mm NKN)=B(\mm NNK)$. For $T=\mm{N^a}{N^b}{N^c}$ put $P=\asymrank(T)$
+and let $D$ count the entries in the largest of the three matrices.
+For the natural logs $x\ge y\ge z$ of the integer sides in decreasing
+order, the rectangular exponent formula \cite{rect,avz,vw} gives
+$\ln P=W(x,y,z)$, where
+\begin{equation}\label{eq:exponent}
+ W(x,y,z)=
+ \begin{cases}
+ x+y & z\le xy/(x+y),\\
+ (xy+xz+yz)^2/(4xyz)& z>xy/(x+y).
+ \end{cases}
+\end{equation}
+Extend $W$ by symmetry and continuity. The exponent for this shape is
+$\omega(a,b,c)=W(a,b,c)$
+and $N^{\omega(a,b,c)}\le P\lesssim N^{\omega(a,b,c)}$ since rounding
+increases each side by at most a factor of two
+\cite[Theorem~1 and Section~4]{vw}. In the second case, the
+\emph{strict region}, the reciprocals of the three arguments form
+a strict triangle. Here $P>D$, and $\log(P/D)$ controls both bounds.
+
+\begin{restatable}[Every shape and every size]{theorem}{overheadperproduct}\label{thm:every}
+Let $T$ be a matrix product with asymptotic rank $P$ and largest matrix
+size $D$. Over every field, for all $r\ge1$ and an absolute $\lambda>0$,
+\[
+ B(T^{\oplus r})\ge rP
+ \left(1+\lambda\min\left\{\log(P/D),\frac{\log P}{1+\log r}\right\}\right)^{\frac{1}{11\,550}} .
+\]
+In particular, for fixed $(a,b,c)$ in the strict region and all sufficiently large $N$,
+\[
+ B(\mm{N^a}{N^b}{N^c})\ge N^{\omega(a,b,c)}(\log N)^{\frac{1}{11\,550}}.
+\]
+\end{restatable}
+
+\begin{restatable}[An upper bound for one product]{theorem}{oneproduct}\label{thm:construct}
+Let $T$ have asymptotic rank $P$ and largest matrix size $D$.
+If the two largest sides have comparable logarithms, then over every field
+\[
+                       B(T)\le C P\bigl(1+\sqrt{\log(P/D)}\bigr).
+\]
+Here $C$ depends only on the bound on the ratio of these logarithms.
+\end{restatable}
+
+For each fixed shape in the strict region the factor is $O(\sqrt{\log N})$.
+How often can it be smaller? To include batches put
+$H_r(T)=B(T^{\oplus r})/(r\asymrank(T))$ and $H=H_1$.
+Repetition gives $1\le H_r\le H$.
+
+\begin{restatable}[Fixed shapes and exceptional sizes]{theorem}{typicalproducts}\label{thm:fixed}
+Put $T_N=\mm{N^a}{N^b}{N^c}$ and
+$s=\omega(a,b,c)-\max\{a+b,b+c,c+a\}$.
+\begin{enumerate}\renewcommand\labelenumi{(\roman{enumi})}
+\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
+\item For every fixed $(a,b,c)$ in the strict region and every field,
+$B(T_N)=\Theta(N^{\omega(a,b,c)}\sqrt{\log N})$ on a set of integer
+values of $\log_2 N$ of positive lower logarithmic density.
+On a set of natural density one it is
+$N^{\omega(a,b,c)}(\log N)^{1/2+o(1)}$. More precisely, for $M\ge1$,
+\[
+ \sum_{j=1}^M\max_{r\ge1}\frac1{(1+s\log r)H_r(T_{2^j})^2}
+               \asymp \frac{\log(1+sM)}s .
+\]
+The constants are uniform on compact subsets of $(0,\infty)^3$
+restricted to $s>0$.
+\item For almost every $(a,b,c)$ in the strict region, over every field
+and for all sufficiently large integers $N$,
+\[
+ \frac{N^{\omega(a,b,c)}\sqrt{\log N}}{(\log\log N)^{O(1)}}
+ \le B(T_N)\lesssim N^{\omega(a,b,c)}\sqrt{\log N}.
+\]
+\item For almost every $\beta>1/2$, over every field and for all large integers $N$,
+\[
+ B(\mm NN{N^\beta})\ge N^{\omega(1,1,\beta)}
+ \frac{(\log N)^{1/(4\max\{1,\beta\})}}{(\log\log N)^{O(1)}} .
+\]
+\end{enumerate}
+\end{restatable}
+
+The exceptional shapes in part (ii) could include the entire line
+$(1,1,\beta)$. Part (iii) treats this line separately. A bound valid
+across a range of $\beta$ must pay the full square-root factor.
+
+\begin{restatable}[A common bound across middle dimensions]{theorem}{widthatonesize}\label{thm:uniform}
+Suppose that for each $\beta$ in a positive-measure subset of
+$(1/2,\infty)$, for all sufficiently large $N$,
+$B(\mm NN{N^\beta})=O_\beta(N^{\omega(1,1,\beta)}F(N))$.
+Then $F(N)=\Omega(\sqrt{\log N})$.
+\end{restatable}
+
+\paragraph{The transition at $K=\sqrt N$.}
+For $K=N^\beta$, $0<\beta\le1$, put
+$t=(\beta-1/2)\sqrt{\log_2 N}$. By \eR{eq:exponent},
+\[
+ \big(\omega(1,1,\beta)-2\big)\log_2 N
+           =\frac{\max(t,0)^2}{\beta}.
+\]
+For $t>0$ the left side is $s\log_2 N$ in Theorem~\ref{thm:fixed}(i).
+Increasing $\beta$ from $1/2$ by $1/\sqrt{\log_2 N}$ therefore increases
+$N^{\omega(1,1,\beta)}$ by a constant factor.
+
+As $t\to-\infty$, $B(\mm NKN)=(1+o(1))N^2$.
+For $|t|\le\epsilon$, Theorem~\ref{thm:gap} gives
+$B(\mm NKN)\ge(1+\delta)N^{\omega(1,1,\beta)}$ for absolute
+$\epsilon,\delta>0$. At the threshold, combining this with
+\cite[Theorem~1.3]{thin} gives
+\[
+ (1+\delta)N^2\le B(\mm N{\sqrt N}N)\le(2+o(1))N^2 .
+\]
+For $t\ge0$, Theorem~\ref{thm:construct} gives
+\[
+ B(\mm NKN)\lesssim N^{\omega(1,1,\beta)}(1+t).
+\]
+As $t\to\infty$, Theorem~\ref{thm:every} excludes bounded overhead
+even for $r=N^{o(1)}$ independent products. How often can the
+cost per product grow more slowly than this upper bound?
+
+\begin{restatable}[The transition above $\sqrt N$]{theorem}{batchinghalfwidth}\label{thm:curves}
+Fix $0<\alpha<1$. Set $K=N^\beta=\sqrt N\,2^{(\log_2 N)^\alpha}$.
+If $\alpha\le1/2$, then $B(\mm NKN)=\Theta(N^2)$.
+
+Suppose $1/2<\alpha<1$. For every sufficiently large $N$,
+\[
+ B(\mm NKN)=O\bigl(N^{\omega(1,1,\beta)}(\log N)^{\alpha-1/2}\bigr).
+\]
+For every fixed $C>0$, allow $1\le r\le2^{C(\log_2 N)^{2-2\alpha}}$
+to depend on $N$. Then
+\[
+ B({\mm NKN}^{\oplus r})=o\bigl(rN^{\omega(1,1,\beta)}(\log N)^{\alpha-1/2}\bigr)
+\]
+can hold only along a density-zero set of integer values of $\log_2 N$.
+\end{restatable}
+
+At $\alpha=3/4$ the extra factor is $(\log N)^{1/4}$.
+Appendix~\ref{sec:tracking} gives a quantitative bound. For $0<u\le1$,
+only $O(u\log X)$ powers of two $N\in[X,X^2)$ admit even one
+batch of $r\le2^{\sqrt{\log_2 N}}$ products with cost per product
+at most $uN^{\omega(1,1,\beta)}(\log N)^{1/4}$.
+
+\begingroup\small
+\begin{thebibliography}{CHNVZ25}\raggedright
+\addcontentsline{toc}{section}{\refname}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+
+\bibitem[AL26]{alman-li}
+J.~Alman and B.~Li. \href{https://doi.org/10.4230/LIPIcs.CCC.2026.36}{Asymptotic rank speedup theorems, revisited}. CCC 2026, Article~36, Section~6.
+\bibitem[AVZ26]{avz}
+A.~Amanov, M.~van den Berg and J.~Zuiddam. \href{https://arxiv.org/pdf/2610.30054}{Multiplying matrices via polynomials: exposition and barriers}. 2026.
+\bibitem[AY25]{alman-yu}
+J.~Alman and H.~Yu. \href{https://arxiv.org/pdf/2410.20538}{Improving the leading constant of matrix multiplication}. SODA 2025, 1933--1971, Section~5.2.
+\bibitem[Bak06]{bakry}
+D.~Bakry. \href{https://www.math.univ-toulouse.fr/~bakry/tata.pdf}{Functional inequalities for Markov semigroups}. 2006.
+
+\bibitem[BT26]{bt}
+D.~Bryant and P.~Tupper. \href{https://arxiv.org/pdf/2612.34058v1}{Euclidean tensor geometry and diversity theory}. 2026.
+\bibitem[CHNVZ25]{chnvz}
+M.~Christandl, K.~Hoeberechts, H.~Nieuwboer, P.~Vrana and J.~Zuiddam. \href{https://arxiv.org/pdf/2411.15789}{Asymptotic tensor rank is characterized by polynomials}. STOC 2025, 750--755.
+
+\bibitem[Li26]{li}
+B.~Li. \href{https://arxiv.org/pdf/2611.04175}{Semidirect sums of tensors and the matrix multiplication exponent}. 2026, Theorem~2.8.
+\bibitem[L\"u26]{lu}
+H.~L\"u. \href{https://arxiv.org/abs/2610.18914}{Polynomial separation of a shared tensor leg and matrix multiplication in arbitrary characteristic}. 2026.
+
+\bibitem[OAI26a]{mm}
+OpenAI.
+\href{https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/paper.pdf}{The matrix multiplication exponent is nine fourths}.
+24 November 2026, Corollary~1.2 and Sections~7--8.
+\bibitem[OAI26b]{atg}
+OpenAI.
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf}{Arithmetic tensor geometry}.
+11 December 2026 release, Section~3.2 and Corollary~4.1.
+\bibitem[OAI26c]{eg}
+OpenAI.
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/paper.pdf}{Euclidean geometry in the asymptotic spectrum of tensors}.
+24 November 2026, Proposition~3.3.
+\bibitem[OAI26d]{upper}
+OpenAI. \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026/paper.pdf}{An upper bound of $9/4$ for the matrix multiplication exponent}. 2 October 2026.
+\bibitem[Sch81]{schonhage}
+A.~Sch\"onhage. \href{https://doi.org/10.1137/0210032}{Partial and total matrix multiplication}. \emph{SIAM J. Comput.} 10 (1981), 434--455.
+\bibitem[Str69]{strassen}
+V.~Strassen. \href{https://doi.org/10.1007/BF02165411}{Gaussian elimination is not optimal}. \emph{Numer. Math.} 13 (1969), 354--356.
+\bibitem[TR19]{tzen}
+B.~Tzen and M.~Raginsky. \href{https://proceedings.mlr.press/v99/tzen19a/tzen19a.pdf}{Theoretical guarantees for sampling and inference in generative models with latent diffusions}. COLT 2019, 3084--3114.
+\bibitem[Uzn26a]{rect}
+P.~Uzna\'nski. \href{https://arxiv.org/pdf/2610.10494v2}{Rectangular matrix multiplication from polynomial products}. 2026.
+\bibitem[Uzn26b]{thin}
+P.~Uzna\'nski.
+\href{https://github.com/izulin/thinmatmul/blob/f0ff8b1c08585df3914ebe0dfd036a4f5131fe49/main.pdf}{Thin matrix multiplication in $O(N^2)$ time}.
+16 December 2026, Theorems 1.3 and 1.4, Lemmas B.1 and C.1, Appendices D and G.
+\bibitem[VW26]{vw}
+V.~Vassilevska Williams.
+\href{https://people.csail.mit.edu/virgi/rectangularmultopt.pdf}{The exponents for rectangular matrix multiplication are also tight}.
+2026, Theorem~1, Corollary~2, Lemma~3 and Section~4.
+
+\bibitem[Zho26]{zhou}
+H.~Zhou. \href{https://arxiv.org/pdf/2611.38525v3}{Asymptotic spectral geometry and the complexity of tensors}. 2026.
+\end{thebibliography}
+\endgroup
+
+\clearpage
+\appendix
+\section*{Proof map}\label{sec:map}
+\pdfbookmark[1]{Proof map}{proofmap}
+
+\noindent\textbf{One square.}
+Each column proves one bound in Theorem~\ref{thm:square}.
+The middle and right columns use the same phase estimates
+\eR{eq:phase}--\eR{eq:path-cancel} on p.~\pageref{eq:phase}.
+In the middle, the common map \eR{eq:kept} turns a stopping rule into
+a lower bound. Reflection extends it to all fixed shapes in
+Theorem~\ref{thm:fixed}(i) via \eR{eq:ray}. On the right, the correction
+in \eR{eq:correction} gives the exponent $1/2$ by \eR{eq:trace-one},
+and \eR{eq:population} pays for each change of scale.
+
+\medskip
+\tikzset{box/.style={draw=black!45,rounded corners=2pt,align=center,
+              font=\small,inner sep=4pt,text width=125pt,minimum height=47pt},
+ result/.style={box,draw=blue!40!black,fill=blue!4},
+ method/.style={box,draw=teal!60!black,fill=teal!5},
+ edgeproof/.style={draw=black!75,line width=.55pt,->}}
+\noindent\makebox[\linewidth]{%
+\begin{tikzpicture}[x=148pt,y=-69pt,>=stealth]
+\node[method] (lo) at (0,0) {\textbf{Compress copies}\\Theorem~\ref{thm:sharp}\\Appendices~\ref{sec:divergence} and~\ref{sec:labels}};
+\node[method] (mid) at (1,0) {\textbf{Share scalar products}\\Lemma~\ref{lem:pack-nearby}\\Appendix~\ref{sec:comparison}, p.~\pageref{lem:pack-nearby}};
+\node[method] (hi) at (2,0) {\textbf{Separate the blocks}\\Lemma~\ref{lem:release}\\Appendix~\ref{sec:selector}, p.~\pageref{lem:release}};
+\node[box] (conv) at (0,1) {\textbf{Repeat a conversion}\\Theorem~\ref{thm:conversion}\\Section~\ref{sec:conversion}, p.~\pageref{thm:conversion}};
+\node[box] (many) at (1,1) {\textbf{Compare sizes}\\Theorem~\ref{thm:trade}\\Proof on p.~\pageref{proof:trade}};
+\node[box] (gain) at (2,1) {\textbf{Lengthen and balance}\\Lemmas~\ref{lem:lengthen}, \ref{lem:shrink} and~\ref{lem:shape-cost}\\Appendices~\ref{sec:selector} and~\ref{sec:live}};
+\node[result] (all) at (0,2) {\textbf{Every size}\\Batch lower bound\\\eR{eq:batch-lower}, proof on p.~\pageref{proof:square}};
+\node[result] (typ) at (1,2) {\textbf{Sharpness}\\Use the identity map\\Proof on p.~\pageref{proof:both}};
+\node[result] (up) at (2,2) {\textbf{Every size}\\One-product upper bound\\Theorem~\ref{thm:construct}, p.~\pageref{sec:live}};
+\draw[edgeproof] (lo)--(conv);
+\draw[edgeproof] (conv)--(all);
+\draw[edgeproof] (mid)--(many);
+\draw[edgeproof] (many)--(typ);
+\draw[edgeproof] (hi)--(gain);
+\draw[edgeproof] (gain)--(up);
+\end{tikzpicture}}
+
+\medskip
+\noindent\textbf{Batches.}
+A saving on one batch extends to an interval of sizes by substitution
+in the upper bound (p.~\pageref{par:uncap}). For Theorem~\ref{thm:mean},
+Appendix~\ref{sec:mean} combines Theorem~\ref{thm:trade} and
+\eR{eq:batch-lower} to bound the geometric mean.
+
+\medskip
+\noindent\textbf{How the upper bound strengthens the lower bounds.}
+Both arguments below use \eR{eq:completion} in Lemma~\ref{lem:realize}
+(p.~\pageref{eq:completion}) to count independent products.
+Theorem~\ref{thm:construct} supplies the missing factors
+(pp.~\pageref{proof:complete}, \pageref{proof:width-complete}).
+Lemma~\ref{lem:pack-nearby} then shares scalar multiplications across
+widths (p.~\pageref{par:share-batches}). A cheaper completion leaves
+more copies and reduces the bound on the number of exceptions.
+
+\medskip
+\noindent\makebox[\linewidth]{%
+\begin{tikzpicture}[x=148pt,y=-62pt,>=stealth]
+\node[method] (return) at (0,0) {\textbf{Stop at a target}\\Lemma~\ref{lem:return}\\Appendix~\ref{sec:exceptions}, p.~\pageref{sec:exceptions}};
+\node[box] (count) at (1,0) {\textbf{Count shapes}\\Lemma~\ref{lem:count}\\p.~\pageref{lem:count}};
+\node[result] (typical) at (2,0) {\textbf{Almost every shape}\\Theorem~\ref{thm:fixed}(ii)--(iii)\\Proof on p.~\pageref{sec:directions}};
+\node[method] (width) at (0,1) {\textbf{Track the width}\\Occupation times\\p.~\pageref{par:density}};
+\node[box] (average) at (1,1) {\textbf{Average over sizes}\\Lemma~\ref{lem:tracking}\\p.~\pageref{lem:tracking}};
+\node[result] (curve) at (2,1) {\textbf{Above the threshold}\\Theorem~\ref{thm:curves}\\Appendix~\ref{sec:tracking}, p.~\pageref{sec:tracking}};
+\draw[edgeproof] (return)--(count);
+\draw[edgeproof] (count)--(typical);
+\draw[edgeproof] (width)--(average);
+\draw[edgeproof] (average)--(curve);
+\end{tikzpicture}}
+
+\medskip
+\noindent\textbf{At one size.}
+The optimal placement gives Theorem~\ref{thm:every} (p.~\pageref{proof:every}).
+Appendix~\ref{sec:pack} compares widths for Theorem~\ref{thm:uniform}.
+At the threshold Theorem~\ref{thm:gap} (p.~\pageref{thm:gap}) obtains
+a constant gap by moving the two short arms away from zero.
+\clearpage
+
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt minus 2pt}
+\section{The lower bound for one output}\label{sec:divergence}
+
+\noindent\textbf{Theorem~\ref{thm:sharp}\,(\ref{thm:escape}).}
+For $U_r\otimes S\unrhd V$, with $\rho_i=A/h_i$ and $\rho=\min_i\rho_i$,
+\[
+ \compressionlower,\qquad c>\frac{1}{11\,550}.
+\]
+A label of size $q$ shared by three sites at distances $u_i>0$
+along the arms has log price $G(u)\ln q$, where
+$G(u)=\sum_i u_i-(\sum_i1/u_i)^{-1}$ \cite[Lemma~3]{vw}.
+This holds simultaneously at all distances, with $G(h)=1$.
+Thus $\sum_i\rho_i=1$, $\rho/3\le A\le\rho$ and $0<p_i<1$.
+
+\paragraph{Fields and placements.}
+
+The simultaneous construction in \cite[Lemma~3]{vw} is over
+algebraic closures of finite fields. For any algebraically closed
+field impose the same spectral axioms on all finite placements.
+Each nonzero tensor has log price between zero and the cost of
+sending its indices from the center. The axioms and prescribed
+prices give closed constraints in the product of these compact
+intervals. For any finite list, reduce the finitely generated
+$\mathbb Z$-algebra of tensor and map entries modulo a maximal
+ideal after inverting the nonzero entries. The finite residue
+field preserves the required identities and nonvanishings.
+The construction there satisfies the list, so compactness gives
+a simultaneous solution.
+
+To obtain a single exceptional set in Theorem~\ref{thm:fixed},
+it suffices to take a countable union over characteristics. Indeed,
+the ideal of the rank closure is the kernel of substitution by a sum
+of simple tensors. This kernel commutes with field extension degree
+by degree, so for fixed matrix dimensions $B$ depends only on the
+characteristic.
+
+\paragraph{Choosing the arms.}
+Completing the square prices both a matrix product and a shared label.
+For distances $u_i>0$ put $\bar r_i=(u_i\sum_j1/u_j)^{-1}$. For
+any real vector $r$ of sum one, expansion gives
+\begin{equation}\label{eq:price-square}
+ G(u)-\sum_i u_i(1-r_i^2)=\sum_i u_i(r_i-\bar r_i)^2 .
+\end{equation}
+For positive log wire sizes $x_i$ opposite the legs, use the second
+expression in \eR{eq:exponent} to define $w$, even below threshold.
+Then, for $\{i,j,k\}=\{1,2,3\}$,
+\[
+ r_i=1-\frac{2x_jx_k}{\sum_{a<b}x_ax_b},\qquad
+ \sum_i r_i=1,\qquad d_i=x_j+x_k=w(1-r_i^2).
+\]
+Thus $w\ge\max d_i$ and $w\ge W(x)$, with $w=W(x)$ in the strict
+region where all $r_i>0$. There choose arms with $\rho_i=r_i$.
+Since $\bar r_i=\rho_i$ for $u=h$, \eR{eq:price-square} gives
+$\sum_i h_i d_i=w$. Conversely any positive probability vector
+$r$ and $w>0$ give this shape by taking $x_i=w(1-r_j)(1-r_k)$.
+The identities extend to the threshold by continuity.
+To supply the auxiliary products below, we use the exponent bound
+for fixed positive log sides scaled by $m$. Bilinearization gives
+ordinary rank at most $\exp(mW+o(m))$.
+
+Relabel the arms so that $\rho=\rho_1\le\rho_2\le\rho_3$.
+In the proof of Theorem~\ref{thm:sharp}\,(\ref{thm:escape}), write $M=M_h(V)$ and
+$D_0=\Delta(V)$.
+
+\paragraph{Two price identities.}
+Call the legs $X,Y,Z$ in order of decreasing $d_i$. To change a product
+we vary the first coordinate, keeping the ratio of the other two
+fixed. Write
+\[
+ \rho(\xi)=(\xi,(1-\xi)\nu,(1-\xi)(1-\nu)),\quad
+ d_i(w,\xi)=w(1-\rho_i(\xi)^2),\qquad 0<\nu<1 .
+\]
+Use the arms for $\rho(t)$, $0<t<1$, and set
+$q=h_X(1-t^2)$ and $\sigma=h_Xt^2(1-t)$. Applying
+\eR{eq:price-square} with $u=h$, $r=\rho(\xi)$ gives
+\begin{equation}\label{eq:loss}
+ w-\sum_i h_i d_i(w,\xi)
+   =w A\sum_i\frac{(\rho_i(\xi)-\rho_i(t))^2}{\rho_i(t)}
+   =\frac{w h_X}{1-t}(\xi-t)^2 .
+\end{equation}
+For a shared label received at fractions $x,y,y$ of the arms,
+apply the same identity with $u=(h_Xx,h_Yy,h_Zy)$ and $r=\rho(t)$.
+Now $\bar r=\rho(ty/((1-t)x+ty))$, so the cost per unit of log size is
+\begin{equation}\label{eq:radial-code}
+ G(h_X x,h_Y y,h_Z y)
+ =qx+(1-q)y+\frac{\sigma(x-y)^2}{(1-t)x+ty}.
+\end{equation}
+Since the linear terms depend only on how much each map receives,
+permuting bits among the maps can affect only the last term.
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}\,(\ref{thm:escape})]
+Use base two for log sizes and log prices, keeping $D_0$ unchanged. Take
+$t=\rho_1$ and $\nu=\rho_2/(1-t)$, so $\sigma=At(1-t)\asymp A\rho_1$.
+
+By closedness of price sublevels some triple of maps on
+$U_r\otimes S$ gives $V_0$ with $f(V_0)\ge f(V)/2$. Pad the
+scalar index to a power of two $2^L<2r$. One copy of these three
+maps, with its own copy of $S$, is called a slot. Start with one
+slot at the tips. In all replications, shift only pieces of the
+scalar index. The same permutation on the three legs relabels
+the pieces without changing any copy of $S$.
+
+Use as many disjoint pieces of the shared index as fit, say $K$, of lengths
+\[
+ \ell_1=\lceil 2^{28}D_0^2/\sigma\rceil,\qquad \ell_{j+1}=2^{22}\ell_j .
+\]
+At length $\ell$ a slot may move inward on all three arms by a common
+fraction at most $\gamma=1/\sqrt{\sigma\ell}$. Thus total movement is
+below $10^{-4}/D_0$, and all later moves sum to at most $\gamma/2047$.
+
+\paragraph{One step.}
+Fix even $m$ sufficiently large for all lengths. Take $21m$ tensor
+copies of the entire current tensor. Process the replicas of each old
+slot as one group at their common fraction $s$. Write $W$ for the
+tensor at the tips just before processing a group.
+
+Divide the group into $m$ blocks of 21 slots numbered $2,\ldots,22$.
+Give each slot a fresh $\ell$-bit piece of its index. Add two more
+pieces at positions $0,1$ and shift the pieces cyclically modulo 23.
+The $m$ pieces arriving at $0$ feed a product $S_+$, those at $1$
+a product $S_-$. Give them shapes $\rho(\xi_\pm)$ at log size $w'$ with
+\[
+ w'=m(\ell-10^{-4}),\qquad \xi_\pm=t\pm t(1-t)\gamma/5 .
+\]
+Round wire sizes down. The estimate above gives formulas padded to
+$2^{m\ell}$ terms for large $m$. By \eR{eq:loss} each loses at most
+$m/25$ relative to $w'$ before rounding, so their total log price exceeds
+$2m\ell-0.0803m$.
+
+Each of $J=2^{m/2}$ choices specifies one shift per block. Use choice
+$i$ on $X$ and $j$ on $Y,Z$, recording $i,j,j$ at the tips to give
+$W_{ij}$. Matching choices rename the fresh pieces without touching
+earlier registers. The registers distinguish even repeated choices.
+Thus the diagonal gives $J$ independent copies of
+$W\otimes S_+\otimes S_-$. For $U=\sum_{i,j}W_{ij}$, subadditivity gives
+\[
+ f(U)+\sum_{i\ne j}f(W_{ij})\ge J f(W)f(S_+)f(S_-)
+ >2^{2m\ell+0.4197m}f(W).
+\]
+
+\paragraph{Cost of each option.}
+Reserve the linear charge of \eR{eq:radial-code} for each ordinary
+receiver at its final position. At a common fraction $s'$ for an
+ordinary slot, supply $S$ directly at those three sites. Its log
+price is at most $s'\log_2 f(S)$ by joint convexity
+\cite[Lemma~3.2]{atg} \cite[Proposition~3.3]{eg}, since it vanishes
+at the center. Including
+unused bits and output delivery, the cost of the slot is at most
+\[
+ s'(L+\log_2 f(S))+(1-s')\log_2 M
+                    \le L+\log_2 f(S)+1 .
+\]
+Indeed $f(V)\le 2^L f(S)$, $\ln(M/f(V))=D_0-1$ and
+$1-s'\le10^{-4}/D_0$. This input is separate from the network
+of shifted pieces, so the interpolation of that network below
+does not act on $S$.
+
+For the two products at $s$, the linear charge and delivery cost
+at most $2m\ell$, since each attains its center bound. For each
+option $T$ (the full sum or one mixed term) we bound the extra
+cost by $C(T)$ uniformly over all later moves.
+Only the current pieces are permuted. Unused pieces remain independent
+shared inputs even when we keep a sum.
+
+\emph{Mixed term.}
+Move $X$ of $S_+$ and $Y,Z$ of $S_-$ inward by $\gamma$.
+The linear charge drops by $m\ell\gamma$. Delivery costs at most
+$\gamma(h_Xd_X^++h_Yd_Y^-+h_Zd_Z^-)$ extra, where
+$d_i^\pm=d_i(m\ell,\xi_\pm)$ bound the output log sizes.
+Thus we save at least $4m/5$, since \eR{eq:loss} gives
+\[
+ m\ell-h_Xd_X^+-h_Yd_Y^--h_Zd_Z^-
+ \ge h_X(d_X^--d_X^+)=4m/(5\gamma).
+\]
+Draw arrows from the $X$ destination of each piece to its $Y,Z$
+destination. Unequal shifts give one cycle since 23 is prime.
+Move every slot strictly between $0$ and $1$ along the directed
+path by $\gamma$ on all three arms. Every arrow then has equal
+fractions at its ends. For equal shifts leave ordinary slots in
+place, giving just two gaps $\gamma$ at $0,1$.
+
+Later moves leave these two gaps fixed and all other gaps at most
+$\gamma/2047$.
+If the shifts agree in $n_{ij}$ blocks, \eR{eq:radial-code} gives
+\[
+ C(W_{ij})=-4m/5+(2n_{ij}+23m/2047^2)/0.9999 .
+\]
+We will reuse the following count in Appendix~\ref{sec:move}.
+For $J$ lists of shifts on $n$ blocks of size $Q$, let $n_{ij}$ count
+agreements. For any fixed $b\ge1$ some lists satisfy
+\begin{equation}\label{eq:agreements}
+ \sum_{i\ne j} b^{n_{ij}}\le J^2(1+(b-1)/Q)^n ,
+\end{equation}
+since independent uniform shifts agree with probability $1/Q$ per block.
+Take $n=m$, $Q=23$, $b=2^{2.001}$. Then
+\[
+ \sum_{i\ne j}2^{C(W_{ij})}
+ \le J^2\,2^{-0.79999m}
+ \left(\frac{22+2^{2.001}}{23}\right)^m<2^{0.378m}.
+\]
+
+\emph{Full sum.}
+Write $\pi_i v$ for the list of $23m$ pieces $v$ shifted by choice $i$.
+Before applying the maps we must supply
+\[
+ \sum_{v,i,j}(e_{\pi_i v}\otimes e_i)
+ \otimes(e_{\pi_j v}\otimes e_j)
+ \otimes(e_{\pi_j v}\otimes e_j),
+\]
+with each list split among its receivers. Keep the registers at the
+tips and both special positions at $s$. Multiply all later ordinary
+moves by $u$. Let $E(u)$ be the log price of this tensor minus
+the linear input charge. It is convex by \cite[Lemma~3.2]{atg},
+since the subtracted charge is affine and common to all pairs.
+
+At $u=0$ generate shared pieces at $s$, sum freely over $i$ on $X$
+and synchronize $j$ by one wire between $Y,Z$. Since the shifts
+are local, the cost including register delivery satisfies
+\[
+ E(0)\le \big(s(h_Y+h_Z)+(1-s)\textstyle\sum h_i\big)m/2
+       =(1-h_X(s-t))m/2\le0.37505m,
+\]
+since $1=G(h)\le8h_X/3$, $t\le1/3$ and $1-s\le10^{-4}$.
+At $u=256$ all fractions exceed $0.99$. Summing the $J^2$ terms
+costs at most $(\sum h_i)m\le9m/8$ by \cite[(3.2)]{atg}.
+Indeed, wires along the tripod distribute a common summation index
+to every site, and the total length is $\sum h_i=1+A\le9/8$
+by Cauchy--Schwarz. Hence
+\[
+ E(256)\le9m/8+23m(256/2047)^2/0.99,\qquad
+ E(1)\le\frac{255E(0)+E(256)}{256}<0.3795m .
+\]
+Thus $C(U)=0.3795m$ covers the full sum.
+
+\paragraph{Adding the gains.}
+The options have total weight $\sum_T2^{C(T)}<2^{0.3796m}$ for
+large $m$. Keep an option $T$ maximizing $f(T)/2^{C(T)}$. Then
+\[
+ \frac{f(T)}{2^{C(T)}}\ge
+ \frac{\sum_{T'} f(T')}{\sum_{T'}2^{C(T')}}
+ >2^{2m\ell+gm} f(W),\qquad g=0.4197-0.3796=0.0401 .
+\]
+Subtract $2m\ell+C(T)$ once per processed group from the log price
+and divide by the number of ordinary slots. Replication preserves
+this quantity since the charges replicate too. Each step raises
+it by at least $g/21$, since each group has $21m$ slots.
+
+At the end the retained tensors supply disjoint input pieces at
+the final sites. The remaining cost per slot is at most
+$L+\log_2 f(S)+1$, giving
+\[
+ \log_2\frac{2^L f(S)}{f(V_0)}+1\ge \frac{gK}{21},\qquad
+ K=\frac{\log_2(1+\sigma L/D_0^2)}{22}+O(1).
+\]
+
+Padding and approximation cost at most two bits in total. This proves
+\eR{eq:single} with \mbox{$c=g/(21\cdot22)>\frac{1}{11\,550}$}.
+\end{proof}
+
+\paragraph{Applying the bound to rectangular products.}
+\overheadperproduct*
+
+\begin{proof}[Proof of Theorem~\ref{thm:every}]\phantomsection\label{proof:every}
+For $P=D$ use the flattening of rank $rD$. Otherwise choose the arms
+above for the log sides of $T$, with $w=\ln P$ and the largest leg
+first. By \eR{eq:loss} at $\xi=t$, $f(T)=P$, $\Delta(T)=1$ and
+\begin{equation}\label{eq:zeta}
+ A\rho_1w\asymp \rho_1^2 w=w-\ln D=\ln(P/D).
+\end{equation}
+Take $X=U_1$, $Y=T$, $b=r$ and $a=B(T^{\oplus r})\ge rP$ in
+\eR{eq:strict}. Since $A\asymp\rho_1$,
+\[
+ \frac{\log(a/r)}{A^{-2}+\log r}
+       \gtrsim \min\left\{\log(P/D),\frac{\log P}{1+\log r}\right\}.
+\]
+At a fixed strict shape $\log(P/D)\asymp\log N$ and the slack in
+$c>1/11\,550$ absorbs the constant for large $N$.
+\end{proof}
+
+\paragraph{Nearby shapes.}\label{par:tangent}
+Let $T(x)$ have sides $\lceil e^{x_i}\rceil$.
+Take the optimal arms for a strict direction $v$, so $\rho=r(v)$.
+For $x=jv+O(\sqrt j)$ we have $r(x)-\rho=O(1/\sqrt j)$.
+With $w$ as above, \eR{eq:price-square} gives
+\[
+ 0\le W(x)-p\cdot x\le w-p\cdot x
+     =w\sum_i h_i(r_i(x)-\rho_i)^2=O(1).
+\]
+The first inequality follows from $f(T(mx))\le\asymrank(T(mx))$
+as $m\to\infty$, with equality on the ray through $v$.
+Thus $p=\nabla W(v)$. Rounding changes log sides by $o(1)$, so
+\begin{equation}\label{eq:tangent}
+ \ln f(T(x))=p\cdot x+o(1),\qquad
+ \ln\asymrank(T(x))=p\cdot x+O(1).
+\end{equation}
+The constants are uniform on compact sets of positive directions
+up to the threshold, even if $x$ crosses it.
+
+\section{Compressing the copy index at the predicted cost}\label{sec:labels}
+
+\noindent\textbf{Theorem~\ref{thm:sharp}\,(\ref{lem:labels}).}
+For every $r\ge1$ there are a matrix product $K$ and a tensor $Z$ with
+\[
+ \compressionupper .
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}\,(\ref{lem:labels})]
+At each split of a polynomial multiplication, two legs divide their
+output dimensions between the children. The third reuses one map.
+
+\paragraph{A common map.}
+Let $\Phi(D;b)$ be the supremum of $f$ over linear images of $D$ in
+format $b=(b_1,b_2,b_3)$. Suppose $D$ degenerates to $D_0+D_1$
+with leg $i$ shared and the others separate. Allocate each child
+the full $b_i$ coordinates on the shared leg and disjoint sets
+of $b_j^\nu$ coordinates on each private leg $j$. Then
+\begin{equation}\label{eq:child}
+ \Phi(D;b)^{1/p_i}\ge
+ \Phi(D_0;b^0)^{1/p_i}+\Phi(D_1;b^1)^{1/p_i},
+ \qquad p_i=\sum_{j\ne i}h_j .
+\end{equation}
+Indeed, take one map on the shared leg and separate maps on the
+private spaces. Each child can approach its supremum since any map
+on a subspace extends to the shared space. By closedness of price
+sublevels, exceeding any smaller price is a nonempty open condition.
+Both hold at once since the parameter space is affine.
+By Li's inequality \cite[Theorem~2.8]{li} in the form of
+\cite[Corollary~4.1, (4.2)]{atg}, the $1/p_i$ power of the price
+is superadditive for these two images. The combined image has
+price at most $\Phi(D;b)$ by closedness. This proves \eR{eq:child}.
+
+\paragraph{The two blocks.}\label{sec:split-rule}
+Starting with the three wires of a matrix product $K$, we split
+a polynomial multiplication tensored with the current wires.
+We keep the rounding terms for the constructions in Appendices~\ref{sec:selector} and~\ref{sec:squares}.
+
+As in \cite[Appendix~B]{thin}, assign lengths $a_1,a_2,a_3$
+to the legs and put $S=a_1+a_2+a_3-1$. For inputs $i,j$
+and output $o$ the polynomial tensor is
+$\sum_{u<a_i,v<a_j} x_u y_v z_{u+v}$, indexing from zero.
+Its output dimension is $S-a_o$ and interpolation costs at most
+$S$ scalar terms. Index wires by opposite legs.
+
+At each move choose a leg whose assigned length will decrease by
+$u_*$. Choosing the output $o$ decreases $S$ and $a_o$ together,
+leaving the tensor unchanged. If we choose an input $j$, we hold
+the other input $i$ fixed and allow $j$ to become the new output.
+Write $V$ for the size of the wire shared by $j,o$.
+
+Put $p_0=S/u_*-1$ and $\theta=u_*/S$, with $p_0\ge2$ integral.
+Apply \cite[Lemma~B.1]{thin} with lengths $a_i,a_j-u_*,a_o$
+and decrement $u_*$. After dropping $V\bmod p_0$ entries, suitable
+bases on $j,o$ put the product in block triangular form. Both
+diagonal blocks use the updated lengths. Only the wire shared by
+$j,o$ changes.
+\[
+\begin{array}{lccc}
+  &\text{new output}&\text{new wire}&\text{probability}\\ \hline
+ \text{ordinary}&\text{old output}&(p_0+1)\lfloor V/p_0\rfloor&1-\theta\\
+ \text{exchange}&\text{chosen input }j&\lfloor V/p_0\rfloor&\theta
+\end{array}
+\]
+Ignore floors and divide the wire multiplier by its branch
+probability. With $\tau=-\ln(1-\theta)$, the log of this ratio is
+$2\tau$ on the ordinary branch and $\tau$ on exchange.
+A move targeting the output earns zero.
+
+Let $G$ record these log gains on the three wires, starting at zero.
+Time $u$ measures the decrease in log polynomial size, so a move
+lasts $\tau$. We can realize the branch law by resetting the output
+to the chosen leg at arrivals of a rate-one Poisson process. The
+probability of at least one arrival in the move is exactly $\theta$.
+
+For this proof take the initial wires sufficiently divisible to make
+every floor exact. Opposite powers of a parameter on the private legs
+kill the strict triangular part, giving \eR{eq:child}. Allocate each
+private target space in the proportions $\lambda_\nu$ in the table.
+The tree is finite and all fractions rational, so enlarging the wires
+of $K$ by a common multiple clears every denominator, including those
+in the target dimensions.
+
+\paragraph{A bound for any stopping rule.}
+Start with $b_i$ times the leg dimensions of $K$ as targets. Let $F$
+be $\Phi$ in the allocated format divided by the price of the current
+matrix product. When leg $i$ is held, the wire multiplier $c_\nu$ in
+child $\nu$ multiplies this price by $c_\nu^{p_i}$. By \eR{eq:child}
+and the power mean inequality, since $p_i<1$,
+\[
+ F\ge\left(\sum_\nu\lambda_\nu
+        \big[(c_\nu/\lambda_\nu)^{p_i} F_\nu\big]^{1/p_i}\right)^{p_i}
+    \ge\sum_\nu\lambda_\nu(c_\nu/\lambda_\nu)^{p_i} F_\nu .
+\]
+Each private target dimension relative to the current leg dimension
+changes by $\lambda_\nu/c_\nu$. Thus at any leaf this ratio on leg $i$
+is $b_i e^{-d_i(G)}$, where $d_i(G)=\sum_{j\ne i}G_j$. Iterating gives
+\begin{equation}\label{eq:kept}
+ F_{\rm root}\ge\mathbb E[e^{p\cdot G}F_{\rm leaf}].
+\end{equation}
+Here we use $F_{\rm leaf}\ge1$ when $d_i(G)\le\ln b_i$ for every $i$,
+by retaining all wires and one monomial. Use zero elsewhere.
+Appendix~\ref{sec:comparison} uses the same inequality with an
+additional product at the leaf.
+
+\paragraph{The choice of moves.}
+Let $n=\lfloor\log_2 r\rfloor$. For $n<5$ take
+$K=U_1$, $Z=U_r$. Otherwise start at $S=2^n$, so interpolation
+fits in the $r$ labels. Halve $S$ until it reaches 8. In each
+halving starting at $S_0$, take
+\[
+     m=\min\{S_0/2,\,2^{\lceil 2\log_2 n\rceil}\},\qquad
+     u_*=\frac{S_0}{2m},\qquad z_i=\frac{1-\rho_i}{2}.
+\]
+Make $m$ decrements of size $u_*$, choosing targets independently
+with probabilities $z_i$. The integer $S/u_*-1$ is always at least
+two. Add the decrements backwards from $(3,3,3)$ to set the initial
+lengths. Every target list is feasible and we will fix one by averaging.
+
+\paragraph{The output process.}\label{par:resets}
+Write $O(s)$ for the unit vector of the current output and
+$T=\int_0^u O(s)\,ds$ for its occupation times. For a prescribed
+target list reset to the current target at rate one. For independent
+targets of law $z$, follow \cite[Appendix~C]{thin} and put independent
+marks of law $z$ at arrivals, using the last mark of each move as its target,
+or a fresh draw for an empty move. This gives the same joint law of
+targets and outputs at move boundaries.
+
+In either construction put $m(s)=\mathbb E O(s)$. For $s<t$,
+\[
+ \operatorname{Cov}(O(s),O(t))=e^{s-t}V_{m(s)},\qquad
+ V_a=\operatorname{diag}(a)-aa^t ,
+\]
+since one reset erases the past. Also $T_i$ and $G_i$ have tails
+$O(e^{-c v^2/u})$ at distance $v$ from their means for $u\ge1$
+ending at a halving boundary. Reveal one halving at a time.
+Changing it costs $O(1)$ locally and affects the future only
+until the next reset, at most two halvings away in expectation.
+Apply Azuma's inequality.
+
+For independent targets $m(s)=z+e^{-s}(O(0)-z)$, hence
+$\mathbb E T=uz+O(1)$. Put $J=\sum\tau^2$ over the moves. Then
+\begin{equation}\label{eq:occupation}
+ G=L(z,T)+E,\quad L_i(z,T)=2(z_jT_k+z_kT_j),\quad
+ \|E\|_{L^2}=O(\sqrt J+J),\qquad\{i,j,k\}=\{1,2,3\}.
+\end{equation}
+Indeed, with entering output $k$, targeting $j$ earns $2\tau$ on
+wire $i$ absent a reset, and likewise with $j,k$ interchanged.
+On moves with a reset, of probability $O(\tau)$, both the gain
+and the integral can change by $O(\tau)$. Averaging over targets and arrivals, each error is
+$O(\tau)$ with conditional mean $O(\tau^2)$. The centered errors
+are orthogonal.
+
+\paragraph{Cancellation in the price.}
+Here $u=(n-3)\ln2$ and $J\lesssim\sum_{\rm halvings}1/m=O(1)$.
+Hence $d_i(G)=(1-\rho_i)u+2\rho_i T_i+E_j+E_k$.
+The occupation times cancel in the weighted sum because
+$h_i\rho_i=A$ on every leg. Using $\sum_iT_i=u$ and
+$\sum_i h_i=1+A$ gives
+\[
+               p\cdot G=\sum_i h_i d_i(G)=u+\sum_i p_i E_i .
+\]
+Thus with probability at least $1/2$ we have $|E|=O(1)$ and
+$|T-uz|=O(\sqrt u)$, so
+\[
+  p\cdot G\ge u-O(1),\qquad
+  d_i(G)\le(1-\rho_i^2)u+C(1+\rho_i\sqrt u)
+                               \quad\text{for all }i .
+\]
+Take $b_i$ to be the ceiling of the exponential of the right side.
+Fix a target list with conditional success probability at least
+$1/2$. By \eR{eq:kept} we can choose an actual image $Z$ with
+$f(Z)\gtrsim e^u f(K)\gtrsim r f(K)$. Since
+$\sum_i h_i(1-\rho_i^2)=1$, its log center bound is at most
+\[
+         \ln f(K)+\sum_i h_i\ln b_i
+              \le \ln f(K)+u+O(1+A\sqrt u).
+\]
+The bound is uniform even when an arm shrinks.
+\end{proof}
+
+\section{Comparing batches along a fixed shape}\label{sec:comparison}
+
+The next lemma lets different formulas share the same input copies.
+We use it here and in Appendices~\ref{sec:pack}, \ref{sec:squares}
+and~\ref{sec:tracking}.
+
+\begin{lemma}[Sharing scalar multiplications]\label{lem:pack-nearby}
+Fix the arms and a nonzero tensor $W$. Suppose
+$U_{r_i}\otimes W\unrhd T_i$ and $0<q_i\le f(T_i)$ for $0\le i\le m$.
+Write $X_i,Y_i,Z_i$ for upper bounds on the three leg dimensions of
+$T_i$ raised to $h_X,h_Y,h_Z$, respectively. Suppose $X_iY_iZ_i\le Qq_i$
+for all $i$. If for both $D=Y,Z$,
+\begin{equation}\label{eq:spacing}
+          D_{i+1}/D_i\ \ge\ 16Q\max(1,q_{i+1}/q_i)^{h_D},
+\end{equation}
+then $\sum_i q_i/(r_i f(W))\le4$.
+\end{lemma}
+
+\begin{proof}
+Pad $r_i$ to the next power of two $R_i$, put $R_*=\max_iR_i$ and
+take $l_i=R_*/R_i$ copies of each formula. Each slot now uses
+one copy of $W$. Use the first $\log_2 l_i$ bits of the
+slot number $s\in\{0,\ldots,R_*-1\}$ to select its output copy. Write $x_{si},y_{si},z_{si}$
+for the three maps in slot $s$ of an approximating restriction,
+with the outputs for different $i$ in disjoint spaces. At $t\ne0$
+the map
+\[
+ \sum_{s=0}^{R_*-1}
+ \left(\sum_i t^{-2\cdot3^i}x_{si}\right)\otimes
+ \left(\sum_j t^{3^j}y_{sj}\right)\otimes
+ \left(\sum_k t^{3^k}z_{sk}\right)
+\]
+applied to $W$ gives price at most $R_* f(W)$.
+Only $i=j=k$ contributes at order zero. Subtract the entire sum over
+$s$ for each negative triple, namely $j,k\le i$ with at least one
+strict inequality.
+
+For one such triple split the slots by their common prefix of length
+$\log_2 l$, where $l=\min(l_i,l_j,l_k)$. Each group sees
+$l_i/l,l_j/l,l_k/l$ copies on its three legs. By the center bound,
+the price of the subtraction is at most
+\[
+ l X_iY_jZ_k(l_i/l)^{h_X}(l_j/l)^{h_Y}(l_k/l)^{h_Z}
+       =X_iY_jZ_k\,l_i^{a'}l_j^{b'}l_k^{c'} .
+\]
+Here $(a',b',c')$ is obtained from $h$ by subtracting $A$ on a
+leg of minimal copy count. These exponents are nonnegative and sum
+to one. Put $L_i=l_i q_i$. Since $X_iY_iZ_i\le Q q_i$, this is at most
+\[
+ Q L_i^{a'}L_j^{b'}L_k^{c'}
+ \frac{Y_j}{Y_i}\left(\frac{q_i}{q_j}\right)^{b'}
+ \frac{Z_k}{Z_i}\left(\frac{q_i}{q_k}\right)^{c'}
+ \ \le\ (L_i+L_j+L_k)16^{-(i-j)-(i-k)}
+\]
+by \eR{eq:spacing}. One positive offset absorbs $Q$. Summing over
+$i$ and the offsets costs at most $3((16/15)^2-1)\sum_i L_i<
+\tfrac12\sum_i L_i$. After subtraction take $t=0$, then pass to the
+targets by closedness. Their direct sum has price at least $\sum_i L_i$,
+so $\sum_i L_i\le 2R_* f(W)$. Use $R_i<2r_i$.
+\end{proof}
+
+\paragraph{Comparison along a fixed shape.}\label{proof:trade}
+\conversiontrade*
+
+For a square, the two independent errors in the side ratios cost
+the same to correct. For a rectangle, their costs can differ but
+have the same sum. Reflecting the starting point exchanges the two
+costs, so at least one of the two starting points gives the square
+bound.
+
+Let $T(x)$ have log sides $x$ before rounding. Take $v$ in the strict
+region, with constants uniform when $v$ stays in a compact subset
+of $(0,\infty)^3$, even approaching the threshold. Write $w=W(v)$
+and evaluate $\eta,d$ for $U_a\otimes X\unrhd U_b\otimes Y$ at
+the optimal placement for $v$ in Appendix~\ref{sec:divergence}.
+With $d_l(v)=\sum_{k\ne l}v_k$, put $\kappa=w-\max_l d_l(v)\asymp A^2$
+by \eR{eq:zeta}. We prove the more general estimate
+\begin{equation}\label{eq:ray}
+ \sum_{i\in I}\max_{r\ge1}
+ \frac{1}{(1+A^2\ln_+(r/a))H_r(T(iv))^2}
+ \ \lesssim\ \eta^2\frac{d^2}{A^2}\ln(1+A^2M/d^2).
+\end{equation}
+For $v=(1,1,1)\ln2$ this implies Theorem~\ref{thm:trade}.
+The identity conversion will give Theorem~\ref{thm:fixed}(i).
+
+\paragraph{The split in two coordinates.}\label{sec:transfer}
+We collect the estimates for one group of halvings, called a phase,
+also used in Appendices~\ref{sec:live} and~\ref{sec:exceptions}.
+For $v$ in the strict region or on its boundary write $g=v/W(v)$,
+$p=\nabla W(v)$ and $\Pi=I-gp^t$. Since $p\cdot g=1$ a displacement
+$y$ has price coordinate $p\cdot y$ and shape coordinate $\Pi y$.
+By \eR{eq:exponent} the target proportions satisfy
+\[
+ z_i=\frac{1/g_i}{\sum_k1/g_k}=\frac{1-\rho_i}2,\qquad
+ g_i=4z_jz_k,\qquad p_i=(1-2z_i)/g_i,\qquad \{i,j,k\}=\{1,2,3\}.
+\]
+On compact sets the $z_i$ stay bounded below even at the threshold,
+where one reaches $1/2$.
+
+With the gain rate $L$ in \eR{eq:occupation} and the output covariance
+$V_z$ on p.~\pageref{par:resets}, put
+\[
+ \mathcal L=L(z,\cdot),\qquad \mathcal L z=g,\qquad
+ p^t\mathcal L=\mathbf1^t,\qquad \Sigma=2\mathcal L V_z\mathcal L^t .
+\]
+Since $\det\mathcal L=16z_1z_2z_3$, $\Sigma$ is uniformly positive
+definite on $p^\perp$. For a change $d$ of sum zero define the bias
+$b$ in this plane and its cost matrix $Q$ by
+\[
+  2\mathcal L d=\Sigma^{1/2}b,\qquad
+  \tfrac12 b^t Q b=-p\cdot L(d,d)=4\sum_i h_i d_i^2 .
+\]
+Indeed $L(z+d,z+d)$ has log leg sizes $1-(\rho_i-2d_i)^2$.
+Apply \eR{eq:price-square} at $r=\rho-2d$, using
+$p^t\mathcal Ld=0$ and continuity at the threshold. Also
+$|b|^2=2\sum_i d_i^2/z_i$ since $V_z\operatorname{diag}(1/z_i)d=d$.
+For centered random $d$ of covariance $V_z$, $b$ has covariance
+$2I$ on the plane and $\mathbb E L(d,d)=-g$.
+Hence $\operatorname{tr}Q=1$, with $Q=I/2$ for squares by symmetry.
+
+At elapsed time $u$, with current output $O$ and target $q$, track
+\[
+ x=\Sigma^{-1/2}\{\Pi(G-q)+\mathcal L(O-z)\},\qquad Z=p\cdot G-u .
+\]
+The output term corrects for the entering output in the mean.
+Choose small $b$ at entry to a phase of duration $h\ge1$ in
+multiples of $\ln2$. Use proportions $z+w(s)$ at local time $s$, with
+\[
+ w(s)=\begin{cases}-(1-2e^{-h})d&0\le s<\ln2,\\ d&\ln2\le s<h.\end{cases}
+ \qquad\text{Thus}\qquad\int_0^h e^{-s}w(s)\,ds=0 .
+\]
+Since polynomial size decays as $e^{-s}$, the total decreases are
+independent of $b$. The same integral cancels a first-order price error.
+
+Halving $j$ takes $r_j$ equal decrements of size $S_{\rm start}/(2r_j)$.
+Assume $r_j$ sufficiently large and successive meshes divide with
+bounded ratio. Round phase totals
+in proportions $z$ to the last mesh with exact sum. These may be added
+backwards from nearly equal terminal lengths. At intermediate halving
+boundaries round the totals minus $(z+d)$ times the remaining decrease
+to the current mesh with exact sum. Successive differences give counts
+$m_i$ within $O(1)$ of prescription, including the first halving.
+Order targets by sorting $l/m_i$, $1\le l\le m_i$, breaking ties in
+fixed order. Counting fractions up to the last one gives prefix
+discrepancy at most four.
+
+Let $\sum_j1/r_j\le\epsilon\le1$ and allow $O(\epsilon)$ rounding
+loss in the phase's gains. Conditional on entry, $X=\Delta x$,
+$V=\Delta Z$ satisfy $|X|\lesssim h$ and
+\begin{equation}\label{eq:phase}
+\begin{aligned}
+ \mathbb E X&=h b+O(|b|+h|b|^2+\epsilon),&
+ \operatorname{Cov}X&=h I+O(\sqrt h+h|b|),\\
+ \mathbb E V&=-h b^t Q b/2+O(b^t Q b+\epsilon),&
+ \operatorname{Var} V&\lesssim h b^t Q b+\epsilon .
+\end{aligned}
+\end{equation}
+In particular $\mathbb E XX^t=h I+O(\sqrt h+h^2|b|)$.
+If $N_j$ counts exchanges in halving $j$, put
+$\epsilon_*=\epsilon+\sum_j N_j/r_j$. On each path,
+\begin{equation}\label{eq:path-cancel}
+ V=-(Qb)\cdot X+h b^tQb/2
+   +O(|b|+|b|^2|X|+h|b|^3+\epsilon_*).
+\end{equation}
+
+Indeed on any part of halving $j$ the target indicator integrates to
+its prescription up to $O(1/r_j)$ by summation by parts with increasing
+move durations. Split at output changes, charging the moves containing
+them separately. Thus
+$\Delta G=\int_0^h L(z+w(s),O(s))\,ds+O(\epsilon_*)$,
+where $\|\epsilon_*\|_{L^k}=O_k(\epsilon)$ for every fixed $k\ge1$
+since each $N_j$ is bounded by the Poisson count in one halving. For
+$Y=\Sigma^{-1/2}\mathcal L\int_0^h(O-z)\,ds$ this gives
+\[
+ X=Y+hb/2+O(1+|b|\,|Y|+\epsilon_*),\qquad
+ V=-(Qb)\cdot Y+O(|b|+\epsilon_*) .
+\]
+Here $p\cdot L(d,O-z)=-(Qb)^t\Sigma^{-1/2}\mathcal L(O-z)$ by
+polarization. Eliminating $Y$ gives \eR{eq:path-cancel}.
+
+The mean output $m(s)$ solves $m'=\text{target}-m$ by resetting.
+Thus $m(s)-z$ equals
+\[
+ e^{-s}(O(0)-z)+\int_0^s e^{a-s}w(a)\,da
+\]
+up to error $O(\epsilon)$ both at the endpoint and in integrated
+absolute value, by the same discrepancy bound and exponential decay.
+The convolution equals $d+O(e^{-s}|d|)$ after the first halving.
+Hence $\int L(w,m-z)=(h+O(1))L(d,d)+O(\epsilon)$, since the
+entrance term cancels. The linear terms including the output
+correction sum to $2\mathcal L\int w+O(\epsilon)$ by integrating
+the mean equation. This proves both means.
+
+For $s<t$ the output covariance is $e^{s-t} V_{m(s)}$ by
+p.~\pageref{par:resets}.
+Thus the integrated output has covariance $2h V_z+O(1+h|d|)$.
+In $X$ the $w$ term has centered second moment norm $O(\sqrt h|d|)$
+by the same formula. Including the bounded endpoint gives the stated
+covariance. In $V$ this term has variance $O(h b^t Q b)$ since
+$|p\cdot L(d,O-z)|\lesssim |Qb|\le\sqrt{b^t Qb}$.
+
+\begin{proof}[Proof of \eR{eq:ray}]
+Return to the conversion parameters $\eta,d$ of Section~\ref{sec:conversion}.
+First restrict the maximum to $r\le a$. Put $B_0=S d^2/A^2$ for a
+large fixed $S$ and $L_*=\ln(1+M/B_0)$. We may suppose $M$ large
+and $B_0/M$ small, as otherwise $H_r,\eta\ge1$ suffice.
+Drop $i<C_0\ln M$ at cost $O(\ln M)=O(B_0 L_*)$ and let $J$ be the
+first remaining index. Write
+\[
+ c_i=\max_{r\le a}\frac{r e^{wi}}{B(T(iv)^{\oplus r})},\qquad
+ U_*=\sum_i c_i^2 .
+\]
+Here $c_i\le1$ and $e^{wi}\asymp\asymrank(T(iv))$ by rounding.
+Suppose $U_*\ge1$. Keep those indices $i$ with
+\begin{equation}\label{eq:neighbors}
+           \sum_j\frac{c_j^2}{B_0+|j-i|}\le C L_* c_i^2 .
+\end{equation}
+They carry at least half the mass for large $C$, since each column
+of the kernel sums to $O(L_*)$.
+
+\paragraph{What a successful stop gives.}
+By repetition and \eR{eq:compress} there are common factors $W',V'$
+with $a f(W')\lesssim\eta f(V')$, $\Delta(V')\lesssim d$ and
+\[
+ U_{m_i}\otimes W'\unrhd T(iv)\otimes V',\qquad
+                 m_i\le 2a e^{wi}/c_i .
+\]
+Put $\Lambda=w(J+4M)$, $T_i^*=\Lambda-wi\asymp M$. Choose a target
+$q$ with $p\cdot q=\Lambda$ and $|q-\Lambda g|\le\sqrt M$.
+A stop at $i$ should supply the wires missing from $T(iv)$ and
+leave at least $m_i$ scalar positions. To separate these requirements
+use an auxiliary log gain $\widetilde Z$, initially zero, and track
+\[
+                  t=u+\widetilde Z,\qquad y=Z-\widetilde Z .
+\]
+We seek a stop with probability bounded below at a kept index $i$ with
+\begin{equation}\label{eq:stop-square}
+ B_0\le T_i^*-t\le2B_0,\quad |x|\le\sqrt{B_0},\quad y\ge-C_1,\quad
+ e^{\widetilde Z}\gtrsim\sqrt{U_*/(M L_*)}/c_i .
+\end{equation}
+Run unbiased for $T_i^*-t$ rounded down to a multiple of $\ln2$.
+By \eR{eq:phase}, with probability bounded below $Z$ changes by
+$O(1)$ and $x$ by $O(\sqrt{B_0})$. Thus the final gains satisfy
+\[
+  p\cdot G=\Lambda-wi+y+O(1),\qquad
+  G=q-iv+gy+\xi+O(1),\qquad \xi\in p^\perp,\quad |\xi|\lesssim\sqrt{B_0}.
+\]
+
+Start with polynomial size $S_0\asymp a e^\Lambda\sqrt{ML_*/U_*}$
+with a sufficiently large constant. Both final input lengths will be
+comparable to $S_0e^{-u}$, hence at least $m_i$ by \eR{eq:stop-square}.
+Evaluation at distinct points supplies these scalars. If $y>0$ crop
+each current wire by a factor $e^{-g_l y}$ up to rounding, losing
+$y+O(1)$ in log price. A common initial matrix product $C'$ clears
+all split denominators and makes this rounding loss bounded at every
+leaf of the finitely many trees we use.
+
+To check dimensions, for any $\xi\in p^\perp$,
+\[
+ d_l(\xi)=2\rho_l(\mathcal L^{-1}\xi)_l,\qquad
+ (\mathcal L^{-1}\Sigma^{1/2})(\mathcal L^{-1}\Sigma^{1/2})^t=2V_z .
+\]
+The first identity follows by substitution since $\mathcal L^{-1}\xi$
+has sum zero. Thus $d_l$ on the normalized plane has norm
+$\asymp\rho_l$. Give leg $l$ the dimension of that leg of $C'\otimes V'$
+times $\lceil\exp(d_l(q)+C_2(1+\rho_l\sqrt{B_0}))\rceil$.
+The log allowance decreases by $d_l(G)$ before cropping. The gain
+formula leaves room for $T(iv)$ for large $C_2$. The common-map
+argument of \eR{eq:kept} gives an image of
+$U_{S_0}\otimes C'\otimes W'$ of price $\gtrsim e^\Lambda f(C')f(V')$.
+Indeed use zero on failures. After dividing out $f(C')f(V')$,
+each success contributes at least a constant times
+$e^{p\cdot G+wi-\max(y,0)}$, using closedness at the leaf.
+
+Let $E$ be the reflection exchanging the eigenvectors of $Q$.
+With a fixed initial output $O_0$ use paired targets
+\[
+ q=\Lambda g+\mathcal L(O_0-z)-\alpha\Sigma^{1/2}e',
+ \quad e'=e,Ee,\qquad 0\le\alpha\le c\sqrt M
+\]
+for small $c>0$. Choose a planar unit vector $e$ so all
+$|d_l(\Sigma^{1/2}e')|\gtrsim\rho_l$ for both choices by staying a
+fixed angle from six zero lines. We prove \eR{eq:stop-square} for
+at least one member of each pair. Take a grid of spacing
+$C_3\sqrt{B_0}$, retaining the more frequent choice. Two leg
+dimensions vary in the same direction since $\sum_l h_l d_l=p^t$.
+In increasing order their weighted logs grow by $\gtrsim C_3 A\sqrt{B_0}$
+per step. The log excess of the center bound over the common price
+is $O(d+A\sqrt{B_0})$ because $h_l\rho_l=A$. Lemma~\ref{lem:pack-nearby}
+with $r_i=1$ now gives
+\[
+ \sqrt{M/B_0}\,e^\Lambda f(C')f(V')
+  \lesssim S_0 f(C')f(W')
+  \lesssim\eta e^\Lambda f(C')f(V')\sqrt{ML_*/U_*}.
+\]
+This proves the capped estimate given \eR{eq:stop-square}.
+
+\paragraph{Reflecting the excess price.}
+The auxiliary clock will charge the same quadratic cost $I/2$ in both directions.
+The difference $A_0=Q-I/2$ has trace zero. We construct a bounded
+function that estimates the chance of reaching a target with
+$y\ge-C_1$. It suffices to keep one of two reflected starting points
+because $E^tA_0 E=-A_0$.
+
+Write $\mathcal H_\tau$ for planar heat averaging with covariance
+$\tau I$ and $\mathcal D=\partial_t+\Delta_x/2$. For signed time
+remaining $s=T_i^*-t$ put $\delta=1/2000$, $R^2=B_0+|x|^2$ and
+$D=\sqrt{R^4+s^2}$. Take
+\[
+ j=B_0^\delta R^{-10\delta} D^{-2+4\delta},\qquad
+ K(s,x)=\int_0^\infty\mathcal H_\tau j(s-\tau,\cdot)(x)\,d\tau .
+\]
+This spreads the reward near the deadline over time and space.
+Subscripts indicate evaluation at $s_i=T_i^*-t$. Over kept indices put
+\[
+ U=\sum_i c_i^2 K_i,\qquad J_*=\sum_i c_i^2 j_i,\qquad
+ b=\nabla\ln U,\qquad \mathcal D U=-J_* .
+\]
+Let $J_0$ be the same sum as $J_*$ with each term multiplied by a
+smooth nonzero cutoff $\zeta(s_i/B_0,x/\sqrt{B_0})$ in $[0,1]$,
+radial in space, supported in $(1,2)$ times the unit disk.
+For small fixed $\epsilon>0$ set
+$\chi(y)=\pi^{-1}\int_{-\infty}^{\epsilon y}(\sin z/z)^2\,dz$.
+Then $\chi(y)+\chi(-y)=1$ and $\|\chi^{(l)}\|_\infty\le\epsilon$
+for all $l\ge1$. Indeed $\sin z/z=\tfrac12\int_{-1}^1e^{itz}\,dt$,
+so $\chi'$ is $\epsilon/\pi$ times an average of exponentials
+with frequencies at most $2\epsilon\le1$ in absolute value.
+
+For planar Brownian motion $X_l=x+W_l$ set
+\[
+ \begin{aligned}
+ Y_\tau&=y-\int_0^\tau (A_0 b)\cdot dW_l
+               +\tfrac12\int_0^\tau b^t A_0 b\,dl,\\
+ P(t,x,y)&=\mathbb E\int_0^\infty J_0(t+\tau,X_\tau)\chi(Y_\tau)\,d\tau ,
+ \end{aligned}
+\]
+evaluating $b$ at $(t+l,X_l)$. Then $0\le P\le U$. Conditioning on
+the first increment gives
+\begin{equation}\label{eq:continuation}
+ \mathcal D P-(A_0 b)\cdot\nabla P_y+\tfrac12 b^tA_0 b P_y
+        +\tfrac12|A_0 b|^2 P_{yy}=-J_0\chi .
+\end{equation}
+For $t\ge0$ and a fixed list the time horizon is bounded and the
+coefficients have bounded derivatives since each fixed derivative of
+$j$ is $O(j)$, hence the same holds for $U$ relative to $U$.
+One may differentiate under the expectation in finite moments.
+All derivatives decay at least as a Gaussian in $|x|$, uniformly in
+$y$ for this list, by the spatial cutoff and Cauchy--Schwarz.
+
+At entry the two centers give $x=\alpha e,\alpha Ee$.
+Reflecting $W_l$ reverses $Y_\tau$ at $y=0$ by radiality. Therefore
+\[
+ P(0,x,0)+P(0,Ex,0)=\int_0^\infty\mathcal H_\tau J_0(\tau,\cdot)(x)\,d\tau
+                  \asymp U(0,x)\asymp U_*/M .
+\]
+Indeed each cutoff reward has constant space-time mass at time
+$\asymp M$ and distance $O(\sqrt M)$, and $K\lesssim1/D$ below.
+For squares $A_0=0$ and $Y$ is constant, so only ordinary heat
+averaging is needed.
+
+\paragraph{Bounds for the discrete approximation.}
+We choose the tails of $j$ so that $J_*/U$ will pay for the error of
+each phase. In particular when $R$ is small compared with $\sqrt D$,
+we need the extra weight $R^{-10\delta}$ even far from a deadline.
+Write $T_a=\sum_i c_i^2 D_i^{-a}$, $N=T_{2-4\delta}$ and $m=N/U$.
+Then $J_*=B_0^\delta R^{-10\delta} N$.
+We will prove
+\begin{equation}\label{eq:ray-k}
+ B_0^\delta D^{-1-\delta}\lesssim K\lesssim D^{-1},\qquad
+ R^{-10\delta}m\le J_*/U\le m,\qquad m\lesssim R^{-3/2}.
+\end{equation}
+For $F_0=P/U$ and $L_0=\tfrac12\ln U$, counting time derivatives twice,
+we need
+\begin{equation}\label{eq:ray-der}
+ |\partial F'|\lesssim\sqrt m,\qquad |\partial^2 F'|\lesssim m,\qquad
+ |\partial^k F'|\lesssim R^{-1/8}m\quad(k=3,4)
+\end{equation}
+for $F'=F_0,L_0$. These bounds allow any number of extra $y$ derivatives.
+Take all suprema for $P$ simultaneously over $\partial_y^l P$,
+$l\ge0$. They satisfy \eR{eq:continuation} with $\chi^{(l)}$ in
+place of $\chi$, and the fixed-list Gaussian decay is uniform in
+$l$ by the derivative bounds for $\chi$.
+
+For $K$ the lower bound integrates to time $D$ over displacements
+at most $\sqrt D$. A shell $d\le D\le2d$ has space-time mass
+$O((B_0/d)^\delta)$ under $j$, by integrating $R^{-10\delta}$ in
+the disk of radius $\sqrt{2d}$. This gives total mass $O(1)$.
+For $H_\tau$ denoting heat averaging at time $t+\tau$ with covariance
+$2\tau I$, the following table gives upper bounds for one summand.
+It covers differentiated heat kernels since each spatial derivative
+costs $O(\tau^{-1/2})$ on doubling the covariance.
+\[
+\begin{array}{c|cc}
+ f & \int_0^\infty \tau^{-1/2} H_\tau f\,d\tau
+   & \int_1^\infty \tau^{-1} H_\tau f\,d\tau\\ \hline
+ D^{-a}\quad(1<a<2)& D^{1/2-a} & D^{-a}\ln D\\
+ j & D^{-3/2} & D^{-2}+j\ln R
+\end{array}
+\]
+For $\tau\ge cD$ or displacement $\ge c\sqrt D$ the density times
+$\tau^{-q}$ is $O(D^{-1-q})$. This handles $j$, including $q=0$ for
+$K$. Elsewhere $D'\asymp D$ at the future point for small fixed $c$,
+and $H_\tau (R')^{-10\delta}\lesssim (R+\sqrt\tau)^{-10\delta}$ by
+Gaussian scaling and splitting at displacement $|x|/2$. Integration
+gives the $j$ row and $K\lesssim D^{-1}$. A factor $\ln R'$ on $j$
+costs at most $O(\ln D)$ in the first column by the same shell sum.
+For $D'^{-a}$ use the density bound on $D'<D/2$, of mass $O(D^{2-a})$
+under this weight, and $D'\gtrsim D+\tau$ elsewhere.
+This proves the table and \eR{eq:ray-k}, using $D\ge R^2\ge B_0$.
+For $\tau\le R^{1/3}$ heat averaging preserves upper bounds by powers
+of $D,R$ up to constants. They stay comparable on displacements
+$\le R/2$, and their ratios grow at most polynomially in displacement
+and time on the Gaussian tail.
+
+We first bound the derivatives of $U$ and $P$.
+The table gives
+\[
+ |\nabla U|\lesssim T_{3/2},\qquad
+ |\nabla^2 U|+U|\nabla b|\lesssim T_{2-\delta}+J_*\ln R .
+\]
+Below time one put one derivative on $j$, costing $O(j/R)$.
+For products use $T_aT_b/U\lesssim T_{a+b-1-\delta}$ when
+$a,b\ge1+\delta$, by nonnegative covariance of decreasing powers
+under weights proportional to $c_i^2D_i^{-1-\delta}$.
+
+Put $C=-\mathcal D P$, so $P=\int_0^\infty\mathcal H_\tau C(t+\tau)\,d\tau$.
+All terms of $C$ in \eR{eq:continuation} except the mixed derivative
+are $O(J_*+T_{2-\delta})$. To estimate $\nabla P$ on $\tau\ge1$
+integrate the derivative of $P_y$ by parts. Differentiating the drift
+costs $O(U|\nabla b|)$ before the heat gradient. Two derivatives on
+the heat kernel use $U|b|\lesssim T_{3/2}$. Thus the table gives
+$O(T_{3/2-\delta})$. Below time one the mixed term costs at most
+\[
+ O(R^{-3/4}T_{3/2-\delta})\sup_{t\ge0,x,y}\frac{|\nabla P|}{T_{3/2-\delta}}
+\]
+by local averaging, $|b|\lesssim\sqrt m$ and
+$\int_0^1\tau^{-1/2}d\tau=2$. The supremum is finite
+for each list by Gaussian decay, so this term is absorbed for large $S$.
+Consequently $|\nabla P|\lesssim T_{3/2-\delta}$ and
+$|C|\lesssim J_*+T_{2-2\delta}$.
+
+For $U,P$ the second derivatives are $O(N)$ and spatial orders
+$k=3,4$ cost $O(R^{-1/8}N)$. First prove this for $U$, then $P$.
+For $k=2$ the table handles times $\tau\ge1$ since $J_*\ln R\lesssim N$.
+For $k>2$ use the heat formula up to time $R^{1/3}$, averaging the
+function there with one heat derivative and $k-1$ on the function,
+gaining $R^{-1/6}$ over $O(N)$. On the shorter part in either case put
+$k-1$ derivatives on the source $J_*$ or $C$. This costs
+$O(R^{-3/4}N)$ by the preceding orders and the product rule, apart
+from the term with $\nabla^k P_y$ of coefficient $O(R^{-3/4})$.
+Indeed each derivative on $j$ or $j\zeta$ gains $O(1/R)$, while
+$U|\nabla^l b|\lesssim N$ for $1\le l\le3$ and the remaining factor
+in each product gives $O(\sqrt m)$. Local averaging costs at most
+$O(R^{1/6})$ including the heat gradient, so the corresponding
+normalized supremum is again absorbed. Replace time derivatives by
+the two heat equations, first for $U$ and then for $P$. For example
+$\partial_{tt}P=-\Delta\partial_t P/2-\partial_t C$, where
+$U|\partial_t b|\lesssim R^{-1/8} N$ and
+$|\partial_t J_0|\lesssim R^{-2}N$. This gives the same bounds
+through order four. The quotient rule gives \eR{eq:ray-der}.
+
+\paragraph{The stopping rule.}
+To meet the scalar budget exactly, let the heat average set the clock. With
+$x_0$ the entry point, require at each phase boundary
+\[
+ t+L_0(t,x)=u+L_0(0,x_0),\qquad \widetilde Z=t-u,\qquad
+ F=(F_0-\epsilon)_+ .
+\]
+The left side is strictly increasing onto $\mathbb R$ by
+\eR{eq:ray-der} for $L_0$, which holds at all real times. Reflection
+gives $F$ bounded below at one entry point in each pair for small fixed
+$\epsilon$. Fail if $F=0$. Stop successfully if $F>0$, $J_0>0$ and
+$y\ge-C_1$, taking any $i$ contributing to $J_0$. Indeed
+\[
+ e^{2\widetilde Z}=\frac{U(0,x_0)}{U(t,x)},\qquad
+ U(t,x)\lesssim\sum_j\frac{c_j^2}{B_0+|j-i|}
+             \lesssim L_*c_i^2
+\]
+by \eR{eq:ray-k} and \eR{eq:neighbors}, giving \eR{eq:stop-square}.
+At continuing states $J_0\chi\le\epsilon J_*/4$ for large enough $C_1$.
+
+\paragraph{Drift over one phase.}
+Write $\lambda=J_*/U$ and
+\[
+ \mathcal G=\mathcal D+b\cdot\nabla
+ -(A_0 b)\cdot\nabla\partial_y
+ -\tfrac12(b^t A_0 b+\lambda)\partial_y
+ +\tfrac12|A_0 b|^2\partial_{yy}.
+\]
+The quotient rule and \eR{eq:continuation} give
+\[
+ \mathcal G L_0=|b|^2/4-\lambda/2,\qquad
+ \mathcal G F_0=\lambda(F_0-\tfrac12\partial_yF_0)-J_0\chi/U
+                  \ge\epsilon\lambda/4
+\]
+at continuing states, since $|\partial_y F_0|\le\|\chi'\|_\infty\le\epsilon$.
+The term $-\lambda\partial_y/2$ accounts for the clock.
+
+Take $h=(\ln2)\lfloor R^{1/40}/\ln2\rfloor$ and use bias $b=\nabla\ln U$
+with $r_j=r_*=2^{\lceil30\log_2 M\rceil}$ throughout. Thus one may
+use $M^{-10}$ for the mesh error in \eR{eq:phase}.
+For $|t|,|x|=O(M)$ we have $m\gtrsim M^{-2}$ by \eR{eq:ray-k}.
+Both $R,m$ stay comparable over changes of size $O(h)$ by their
+definitions and \eR{eq:ray-der} for $L_0$.
+
+Write $X=\Delta x$, $V=\Delta Z$. Since $|X|\lesssim h$ the clock
+equation and \eR{eq:ray-der} give
+$\Delta t=h-\Delta L_0=h+O(h\sqrt m)$ by monotonicity. Thus
+$\Delta L_0=b\cdot X/2+O(h^2m)$, and by \eR{eq:path-cancel}
+\[
+ \Delta y=V+\Delta L_0=-(A_0 b)\cdot X+O(\sqrt m+h^2m+\epsilon_*).
+\]
+Here $\|\epsilon_*\|_{L^3}=O(M^{-10})$. Taylor expansion of $L_0$ with \eR{eq:phase} gives
+\[
+ \mathbb E\Delta L_0=h\mathcal G L_0+
+ O((\sqrt h+h^3R^{-1/8})m).
+\]
+Indeed expand through second order in space then first order in
+time. The change of duration costs $O(hm^{3/2})$, and the higher
+orders use \eR{eq:ray-der}. Combining with the mean of $V$ gives
+$\mathbb E\Delta y=-h(b^t A_0 b+\lambda)/2$ up to the same error.
+For second moments, $\mathbb E|X|\lesssim\sqrt h$ and $h^2\sqrt m=o(1)$
+give
+\[
+ \mathbb E X\Delta y=-h A_0 b+O(\sqrt{hm}),\qquad
+ \mathbb E(\Delta y)^2=h|A_0 b|^2+O(\sqrt h\,m).
+\]
+Thus the same Taylor estimate holds for $F_0$ with generator
+$\mathcal G$, since the derivative bounds are uniform in $y$
+and $\|\Delta y\|_{L^3}=O(h\sqrt m)$. In particular the cubic
+terms containing $\Delta y$ cost $O(h^3 m^{3/2})$ by H\"older's
+inequality and \eR{eq:ray-der}.
+The error is $o(h\lambda)$ by \eR{eq:ray-k}, since
+$10\delta<1/80$. Taking the positive
+part preserves the submartingale inequality for $F$.
+
+\paragraph{Feasibility.}
+First plan the tree with ideal gains. Time $t$ advances by at least
+$h/2$ and $P=0$ beyond the last deadline. Thus the number of
+halvings and $|x|$ stay $O(M)$ by the bounded gain rates.
+The bounded submartingale reaches \eR{eq:stop-square} with probability
+bounded below. At each continuing state some successor has $F>0$,
+so $h\le\max T_i^*-t+1$ since $\Delta L_0=o(1)$. The clock gives
+$\widetilde Z\ge-O(\ln M)$ by $U\lesssim U_*/B_0$.
+Even through the final unbiased run,
+$u\le\Lambda-wJ+O(\ln M)$. Take $S_0$ a power of two. Then
+$S_0e^{-u}\gtrsim e^{wJ}M^{-O(1)}$ suffices for integral meshes by
+the choice of $J$. Round $z$ once to $z'$ of denominator $r_*$ for
+scheduling, changing each halving's prescribed counts by $O(1)$,
+within the discrepancy bound. Thus lengths $z'S'+(0,0,1)^t$
+at size $S'$ are restored exactly at each phase boundary.
+Intermediate lengths stay positive by monotonicity.
+
+\paragraph{Removing the cap on the batch size.}\label{par:uncap}
+Write $D_j'$ for the minimum overhead with $r\le a$.
+For any $r$ put $k=1+\lceil\ln_+(r/a)/w\rceil$.
+For $k\le i\le2k$, $a$ copies of a formula for $T(iv)$ have at least
+$r$ scalar positions. Substitute batches of $r$ products at $j$,
+padding once and cropping the rounded sides. Theorem~\ref{thm:construct}
+and $\ln(\asymrank(T(iv))/D_{\rm leg})=i\kappa+O(1)$ for the largest
+leg dimension $D_{\rm leg}$ give
+\[
+ D_{j+i}'\lesssim H(T(iv))H_r(T(jv))
+       \lesssim\sqrt{1+A^2\ln_+(r/a)}\,H_r(T(jv)).
+\]
+For $k>M$ the terms in \eR{eq:ray} cost $O(M/(1+A^2 M))$ in total.
+A value above $v_0>0$ witnessed by $k\le M$ implies
+$(D_n')^{-2}>c v_0$ throughout $[j+k,j+2k]$.
+In $I$ extended $2M$ places to the right, each maximal run of
+$\ell$ such $n$ accounts for at most $2\ell$ possible $j$, since
+$k\le\ell$. Integrating the counts over $v_0$ and using the capped
+bound on the extended interval proves \eR{eq:ray}.
+\end{proof}
+
+\section{From average batch costs to one square}\label{sec:mean}
+
+\batchmean*
+
+\begin{proof}
+Write $g(j)=B(S_{2^j})/P_j$ for the overhead of one square.
+Put $F_m=\sum_{j=1}^m(\ln b_j)/j$, so $\ln G_m=F_m/Z_m$.
+Take $n=i+k$ with $i=\lfloor n/2\rfloor$, $k=\lceil n/2\rceil$.
+For $n\ge2$ a batch attaining $b_k$ in \eR{eq:batch} gives
+\[
+ g(n)\le b_k\big(g(i)+P_k/P_i\big),\qquad
+ \ln g(n)\le\ln g(i)+\ln b_k+O(n^{-c}).
+\]
+Here $P_k/P_i=O(1)$ and $g(i)\gtrsim i^c$ by Theorem~\ref{thm:square}.
+Sum with weights $1/n$ from $2$ to $2m$. Each interior $j$ gets
+weight $1/j+O(j^{-2})$ in each sum on the right. Since
+$1\le b_j\le g(j)\lesssim\sqrt j$, the errors and endpoints cost $O(1)$.
+Cancelling gives $F_m\ge\sum_{m<j\le2m}(\ln g(j))/j-O(1)$.
+
+We use the same elementary estimate twice. From $\ln t\le t$ with
+$t=j/(Lx_j^2)$ we obtain
+\[
+ 2\sum_{j\in I}\frac{\ln x_j}{j}
+ \ge \sum_{j\in I}\frac{\ln(j/L)}j-\frac1L\sum_{j\in I}x_j^{-2}.
+\]
+For $x_j=g(j)$ on $(m,2m]$, \eR{eq:reciprocal} for the identity gives
+$\sum x_j^{-2}=O(\ln m)$. Taking $L=\ln m$ yields
+$2F_m\ge(\ln 2)\ln m-O(\ln\ln m)$, proving the first claim.
+
+Now suppose $g(m)\le m^{1/2-\delta}$ and set $L=m^{1-2\delta}$.
+We may take $\delta<1/2$ by Theorem~\ref{thm:square}. Apply
+\eR{eq:reciprocal} to $U_a\unrhd S_{2^m}$ at $a=B(S_{2^m})$.
+Then $\eta=g(m)$, $d=1$ and $C_j(a)\le b_j$ for $j\le m$, so
+$\sum_{j\le m}b_j^{-2}\lesssim L\ln m$.
+For $x_j=b_j$ on $(L,m]$ our estimate gives by integration
+\[
+ 2F_m\ge\sum_{L<j\le m}\frac{\ln(j/L)}j-O(\ln m)
+       =\tfrac12\ln^2(m/L)-O(\ln m).
+\]
+Divide by $2Z_m=2\ln m+O(1)$ to get (i). If $G_m=m^{o(1)}$,
+part (i) excludes every fixed saving $\delta$. For arbitrary $N$ crop
+to the preceding power of two for the lower bound and use
+Theorem~\ref{thm:construct} for the upper bound.
+\end{proof}
+
+\section{How the third leg learns a polynomial split}\label{sec:selector}
+
+The two blocks on p.~\pageref{sec:split-rule} share one input.
+We separate them into independent copies while retaining an auxiliary
+polynomial for the next split. Write $D_V=\sum_{i=1}^V e_i\otimes e_i$
+for a wire on the two \emph{readers}, with a scalar on the \emph{held}
+leg. The $V$ channels of $C\otimes D_V$ share the held input of $C$.
+For example, at $p_0=2$ we turn $2/3$ and $1/3$ of the copies into
+the ordinary and exchanged blocks, with respective wire multipliers
+$(3/2)/(2/3)=9/4$ and $(1/2)/(1/3)=3/2$ up to rounding.
+
+Over the algebraic closure $F$, integer weights select the terms of
+least total weight. Degenerations compose by using successively
+separated powers of the parameter \cite[Appendix~C]{thin}.
+With $I=(x,y)$ in $F[x,y]$ use the auxiliary multiplication
+\[
+ C(H,K)\colon (F[x,y]/I^H)\times(I^K/I^{K+H})\longrightarrow I^K/I^{K+H}.
+\]
+The readers see degrees in $[K,K+H)$. Their exponent vectors differ
+by the held exponent vector $(i,j)$, allowing them to test its slope
+$i/(i+j)$.
+
+\begin{lemma}[Separating the two blocks]\label{lem:release}
+Let $P\ge10$, $H\ge10P$, $K\ge P(H+P^2)$ be integers.
+Suppose the split of Appendix~\ref{sec:labels} has raw reader wires
+$V_0,V_1\ge P^3$ in the two diagonal blocks. Attach $C(H,K)$ on
+the same held leg and readers, with either fixed reader orientation.
+For $\mu_0+\mu_1=1$, $\min\mu_i>2/P$, a degeneration of $J$
+independent copies gives both outcomes as a direct sum. On outcome
+$i$ there are at least
+\[
+  J\nu_i-P^2\quad\text{independent copies},\qquad
+  |\nu_i-\mu_i|\le1/P,\qquad \nu_0+\nu_1=1 .
+\]
+Each contains the corresponding polynomial block with a wire of
+size at least $(1-O(1/P))V_i/\nu_i$ and $C(H-4P,K+2P)$.
+All other tensor factors may be carried along.
+\end{lemma}
+
+\begin{proof}
+Use consecutive fractions $p/d<q/e$ in the Farey list of order $P$.
+They have $dq-ep=1$, $d+e>P$ by mediant insertion. Indeed between
+two vectors of determinant one every interior lattice vector is a
+positive integer combination of them. The first insertion thus adds
+the vectors and preserves determinant one. Each sector has length
+$1/(de)$ with $P\le de\le P^2$. Split at a boundary nearest $\mu_0$
+to give parts of lengths $\nu_0,\nu_1$.
+
+\emph{Matching the sectors.}
+Write $u=(p,d-p)$, $v=(q,e-q)$ and $G=H-d-e$.
+In this sector keep the held monomials
+\[
+             (a+1)u+(b+1)v,\qquad a,b\ge0,\quad da+eb<G .
+\]
+They have slopes strictly inside the sector. In block $i$ allocate
+$\lfloor V_i/(de\nu_i)\rfloor$ disjoint wire positions to each
+sector of its part. They fit by summing the lengths.
+
+Suppress the strict triangular block as on p.~\pageref{sec:split-rule}.
+The wire now forces the readers to agree on a sector.
+At each boundary $\alpha/\beta$ put $\ell(i,j)=\beta i-\alpha(i+j)$.
+Let $h,r$ indicate whether the held and reader sectors lie above it.
+For held and reader vectors $w,y,z$ with $w+y=z$ the weights sum to
+\[
+             h\ell(w)+r\ell(y)-r\ell(z)=(h-r)\ell(w).
+\]
+This is positive on a mismatch and zero otherwise. Summing over
+boundaries separates the sectors even if the main product exchanges
+its readers.
+
+\emph{Recovering wire length.}
+Use reader inputs $Au+Bv+(s,-s)$ with
+$A,B\ge0$ and $K\le t=dA+eB<K+G$. Add $u+v$ on output.
+Use integer translations $s$ in $[-pK/d,(1-q/e)K]$ spaced by
+$\lceil(K+H)/(de)\rceil$. At degree $t$ the untranslated first
+coordinate lies in $[pt/d,qt/e]$, so all exponents are nonnegative
+and the translations disjoint. Since $u,v$ form a basis, adding the
+held vector gives $(A+a,B+b)$ in the same translation after the
+output shift, or exceeds the cutoff. Thus each translation gives
+one channel of the same multiplication with weights $d,e$.
+Their number is at least
+\begin{equation}\label{eq:translations}
+ \frac{K(1-1/(de))}{\lceil(K+H)/(de)\rceil}-1
+  \ \ge\ de\left(1-O\left(\frac1{de}+\frac HK+\frac{de}K\right)\right).
+\end{equation}
+This gives the claimed wire length since each unrounded allocation
+is at least $P$.
+
+\emph{Restoring ordinary degrees.}
+We use the following interpolation here and in
+Lemma~\ref{lem:lengthen}. Suppose polynomial multiplication induces a
+map between finite-dimensional quotients of monomial ideals.
+In all three monomial bases replace each
+$x^a$ by the $k$ powers $x^{ka+r}$, $0\le r<k$. The resulting
+multiplication costs $k$ independent copies by degeneration.
+
+Indeed in all ideal generators substitute
+$f(x)=\prod_{i=1}^k(x-\tau\alpha_i)$ for $x$, with distinct $\alpha_i$.
+Monic division gives free bases over $F[\tau]$ with $x^a$ replaced
+by $x^r f^a$, so multiplication is regular at zero. Over $F((\tau))$ the quotients split at the $k$ roots by
+the Chinese remainder theorem, since a power of $f$ kills them.
+There $f$ is a coordinate difference times a unit, so each local
+multiplication is the original one. At zero the free bases give
+exactly the indicated powers. This works on several variables in
+succession and with the same held map on every channel.
+
+For our weighted multiplication use the analogue of $C(G,K)$ with
+$I^t$ replaced by the ideal of monomials of weight at least $t$.
+Applying the rule in $x,y$ with factors $k,l$ gives $C(H',K')$
+from $kl$ copies whenever
+\begin{equation}\label{eq:restore}
+ \begin{gathered}
+ r_-=\min(k/d,l/e),\quad r_+=\max(k/d,l/e),\\
+ H'\le r_-G,\qquad K'\ge r_+(K+d+e),\qquad K'+H'\le r_-(K+G).
+ \end{gathered}
+\end{equation}
+Indeed a new monomial of ordinary degree $n$ has old weight in
+$[n/r_+-d-e,n/r_-]$. Thus all requested inputs and outputs fit.
+Take $k=d,l=e$, $H'=H-4P,K'=K+2P$. Crop wires to a common length
+per block and sum $\lfloor J/(de)\rfloor$ over its at most $P^2$
+sectors.
+\end{proof}
+
+\paragraph{Trading length for degree.}
+Interpolation and cropping give $C(H,K)$ in at most $2H(K+2H)$
+scalar products. Multiply bivariate polynomials with monomials
+$x^iy^j$ reindexed by $(i,i+j)$ on the held leg and
+$(i,i+j-K)$ on the readers.
+
+\begin{lemma}[Changing the reader interval]\label{lem:interval}
+For every positive integer $b$,
+\[
+ C(H,K)\otimes D_b\unrhd C(H,bK),\qquad
+ C(H,K)\unrhd C(H,K')\otimes D_b
+          \quad\text{if }K\ge bK'+(b-1)H .
+\]
+For $H\ge4$, $K\ge H$ and $V\ge H^2$, $C(H,K)\otimes D_V$
+also gives $\Omega(H^2)$ independent copies of a wire of length
+$\Omega(VK/H)$.
+\end{lemma}
+\begin{proof}
+For the first map assign a reader input of exponents $(i,j)$ and
+degree in $[bK,bK+H)$ to channel $s=\min(\lfloor i/K\rfloor,b-1)$.
+Subtract $(sK,(b-1-s)K)$ from its exponents, which remain
+nonnegative. Translate its output back and add overlaps.
+For the second map translate the two readers of channel $s$ by
+$(s(K'+H),K-K'-s(K'+H))$, $0\le s<b$. They are disjoint and
+multiplication stays in its own channel whenever it stays in range.
+
+For the last map use all held vectors of degree below
+$T=\lfloor H/2\rfloor$. Divide the wire into $T(T+1)/2$ equal
+pieces up to a remainder, one for each such vector $w$. Use reader
+inputs of degree in $[K,K+T)$ and their translates by $w$ on output.
+For actual held vector $a$ and readers $y,z$, the weights
+$\|a\|^2,\ \|w\|^2+2w\cdot y,\ -2w\cdot z$ sum to $\|a-w\|^2$.
+Only matches survive. Each piece gives at least $TK$ channels
+per wire position, as required.
+\end{proof}
+
+\paragraph{Lengthening the polynomial in progress.}
+Write $P(a,b)$ for ordinary polynomial multiplication of input
+lengths $a,b$. We trade $k$ copies for nearly a factor $k$ in
+both lengths.
+
+\begin{lemma}[Lengthening]\label{lem:lengthen}
+Orient $C(H,K)$ with its held leg on the first input of $P(a,b)$
+and its output on the polynomial output. For $H>2k$, $A=ka-H\ge0$
+and $B=kb-K-H\ge0$,
+\[
+ U_k\otimes P(a,b)\otimes C(H,K)
+      \unrhd P(A+k+1,B+k+1)\otimes C(H-2k,K).
+\]
+\end{lemma}
+
+\begin{proof}
+Use three variables $z,x,y$. For offsets $D,W$ take the monomial
+ideal with $ki+l\ge D$ and $ki+j+l\ge D+W$ on $z^i x^j y^l$,
+modulo its part with $ki+j+l\ge D+W+H$. Its basis satisfies
+\[
+ t=ki+j+l-D-W\in[0,H),\qquad 0\le j\le W+t .
+\]
+Multiply the spaces with offsets $(A,0)$ and $(B,K)$ into the one
+with offsets $(A+B,K)$. The lower inequalities add and discarded
+terms stay above the upper cutoff. This is a restriction of
+$P(a,b)\otimes C(H,K)$. Use $i$ as polynomial index and
+$(j,W+t-j)$ as the other exponent pair. Indeed $ki<A+H=ka$
+and $ki<B+K+H=kb$ on the respective inputs. Both indices add in
+the product, with zero in any unused output position.
+
+Apply the interpolation of Lemma~\ref{lem:release} to $z$ with
+factor $k$. Represent a desired input with polynomial index
+$0\le u\le D+k$ and pair $(j,W+t-j)$, $0\le t<H-2k$, by
+\[
+                   z^u x^j y^{D+k+W+t-u-j}.
+\]
+The last exponent is nonnegative. The old index $\lfloor u/k\rfloor$
+passes both inequalities since its weighted contribution is
+$u-(u\bmod k)$. On output use the same formula with $D+k$
+replaced by $A+B+2k$, which fits since $2k+t<H$.
+The exponents add exactly and the projection drops all larger $t$.
+\end{proof}
+
+\begin{lemma}[Reducing the auxiliary degrees]\label{lem:shrink}
+For sufficiently large even $R$, take
+\[
+ H=R^{200}(1\pm R^{-3}),\qquad K=\Lambda R^{230}(1\pm R^{-3}),
+                 \qquad 2\le\Lambda\le4 .
+\]
+Here $1\pm\epsilon$ denotes any factor in $[1-\epsilon,1+\epsilon]$.
+Let $H_1,K_1$ be the corresponding sizes at $R/2$ with the same
+$\Lambda$ and relative errors at most $R^{-3}$. For $V\ge R^{150}$,
+$J$ independent copies of $C(H,K)\otimes D_V$ give at least
+\[
+         2^{400}(1-O(R^{-2}))J-R^{100}
+\]
+independent copies of $C(H_1,K_1)$ with wire size at least
+$2^{30}(1-O(R^{-2}))V$.
+\end{lemma}
+
+\begin{proof}
+Use the sector test of Lemma~\ref{lem:release} with no polynomial
+split and Farey order $P=R^{50}$. Drop sectors with
+$\min(d,e)<R^{-2}P$. Their total length is $O(R^{-2})$, since a
+denominator $d$ occurs at most $d+1$ times and each neighbor has
+denominator greater than $P-d$. Give each remaining sector
+$\lfloor V/(de)\rfloor$ positions. Use \eR{eq:translations} directly.
+The relative loss is $O(1/P+H/K+P^2/K)=O(R^{-30})$, and each piece
+before rounding has at least $P$ positions.
+
+Put $\epsilon=R^{-2}$, $r=(1+4\epsilon)H_1/H$, $k=\lceil rd\rceil$,
+$l=\lceil re\rceil$ and $K_*=\lceil r(K+\epsilon H)\rceil$.
+Use \eR{eq:restore} with $G=H-d-e$ to obtain $C(H_1,K_*)$.
+Indeed $r_-\ge r$, $r_+\le r+R^{-48}$, and
+\[
+ r_+(K+d+e)\le r(K+\epsilon H),\qquad
+ r_-(K+G)-K_*\ge r((1-\epsilon)H-2P)-1\ge H_1 .
+\]
+Here $R^{-48}K=o(\epsilon H)$ and $r$ is bounded below by a
+positive constant. Since $kl\le(1+O(\epsilon))de/2^{400}$,
+summing $\lfloor J/(kl)\rfloor$ proves the count.
+Finally $K_*\ge(1+3\epsilon)2^{30}K_1$ and $H_1/K_1=o(\epsilon)$.
+Lemma~\ref{lem:interval} thus returns all $2^{30}$ channels.
+Losing even one at every change of scale would accumulate a power loss.
+\end{proof}
+
+\section{Constructing one matrix product}\label{sec:live}
+
+\oneproduct*
+
+We run the polynomial split of Appendix~\ref{sec:labels} with the
+coordinates of Appendix~\ref{sec:comparison} (p.~\pageref{sec:transfer}).
+Fix a direction $g$ with $W(g)=1$ in the strict region or on its
+boundary. All estimates are uniform on compact sets of such directions.
+We choose $g$ and the stopping time at the end of the proof.
+
+\paragraph{The polynomial lengths.}
+Start with $n$ halvings left, of total duration $L_0=n\ln2$.
+Write $s=u\ln2$ when $u$ remain. The first stage runs from $n$ to
+the power of two $R_1$ with $2R_1\le n<4R_1$. Subsequent stages
+run from $2R$ to $R$ with $R=R_1/2,R_1/4,\ldots,R_0$, stopping
+at or before a large fixed power of two $R_0$. In stage $R$ the
+sum of assigned lengths minus one is
+\[
+                    M_R(u)=(1-R^{-2})2^u/R^{2200}.
+\]
+The denominator pays for $R^{1000}$ copies and three auxiliary
+multiplications costing $O(R^{400})$ each. At a change of scale
+we recover a factor $2^{2200}$ in length.
+
+For a large fixed $d_0$ take $R_0$ sufficiently large after $d_0$.
+At halving $j=n-u$ put $D_j=\min(d_0+j,R)$ and take
+$r_j=2^{\lceil6\log_2 D_j\rceil}$ moves of size $M_R(u)/(2r_j)$.
+These are integers since $2^{u-2202\log_2R}$ divides $M_R(u)$.
+Successive meshes within a stage divide with ratio at most four.
+
+Divide the $m$ halvings of stage $R$ evenly up to rounding among
+$\lceil m/R^{4/5}\rceil$ phases of duration $h\asymp s^{4/5}$.
+At stage exit take lengths $z_iM_R(R)+O(1)$ with exact sum.
+Use the backwards prescription on p.~\pageref{sec:transfer},
+so phase endpoints are fixed before choosing any biases.
+Round the cumulative gains $G$ down to mesh $R^{-13}$ after every move.
+For \eR{eq:phase} take $\epsilon=\sum_j(1/r_j+r_jR^{-13})$ in
+each phase. The total is bounded, by summing first over increasing
+$d_0+j$ and then over dyadic $R$.
+
+\paragraph{Correcting the two side ratios.}
+Take target zero in the shape coordinate, writing
+\[
+ \xi=\Sigma^{-1/2}\{\Pi G+\mathcal L(O-z)\},\qquad
+ b=-\xi/s,\qquad B_s(\xi)=\xi^tQ\xi/(2s).
+\]
+Use this bias at phase entrance, switching to zero if $|\xi|>s^{3/5}$.
+
+\begin{lemma}[Logarithmic cost of the correction]\label{lem:shape-cost}
+With probability bounded below, simultaneously at all phase boundaries,
+\begin{equation}\label{eq:paths}
+ |\xi|\le s^{3/5},\qquad
+ p\cdot G=Z(s)+B_s(\xi)+O(1),\qquad
+ Z(s)=L_0-s-\tfrac12\ln(L_0/s).
+\end{equation}
+At any one prescribed stage exit we can also impose $|\xi|\lesssim\sqrt s$.
+On the same event $G_i\ge c j$ at every halving entrance $j\ge d_0$
+on all three wires for some $c>0$.
+\end{lemma}
+
+\begin{proof}
+Stop at the first violation of the shape bound.
+With $X=\Delta\xi$, $V=p\cdot\Delta G-h$ and $e=X-hb$ we have,
+conditionally on entry,
+\begin{equation}\label{eq:phase-errors}
+    \mathbb E e=O(1),\qquad \mathbb E ee^t=hI+O(\sqrt h),\qquad
+                    \mathbb E|e|^4=O(h^2).
+\end{equation}
+Indeed $|b|\le s^{-2/5}=O(h^{-1/2})$ in \eR{eq:phase}.
+For the fourth moment integrate the tail on p.~\pageref{par:resets}
+since the target list is fixed at entry and the output correction bounded.
+
+Writing $\xi'$ for the next value gives
+\[
+               \frac{\xi'}{s-h}=\frac{\xi}{s}+\frac{e}{s-h}.
+\]
+Down to remaining time $s$, the accumulated conditional means of the
+increments are $O(s^{-4/5})$ and the centered sum has second moment
+$O(1/s)$, since there are $O(R^{1/5})$ phases per stage.
+Thus the probability of a first violation in stage $R$ is $O(R^{-1/5})$
+by the martingale maximal inequality, including the initial $O(1/L_0)$.
+Sum over stages, taking $R_0$ large. At one prescribed exit the same
+estimates give $|\xi|\lesssim\sqrt s$ with high fixed probability.
+
+The choice of $b$ makes the linear term in the potential cancel
+the price change in \eR{eq:path-cancel}. Indeed
+$\xi'=-(s-h)b+e$, so
+\begin{equation}\label{eq:correction}
+ B_{s-h}(\xi')-B_s(\xi)-V
+      =\frac{e^tQe}{2(s-h)}+\eta_s,\qquad
+       \mathbb E|\eta_s|\lesssim s^{-2/5}+\epsilon .
+\end{equation}
+Here $\mathbb E|X|=O(\sqrt h)$ and $\mathbb E\epsilon_*=O(\epsilon)$.
+By \eR{eq:phase-errors} and the trace calculation on
+p.~\pageref{sec:transfer},
+\begin{equation}\label{eq:trace-one}
+ \mathbb E\frac{e^tQe}{2(s-h)}
+   =\frac{h\operatorname{tr}Q}{2(s-h)}+O(\sqrt h/s)
+   =\tfrac12\ln\frac{s}{s-h}+O((h/s)^2+\sqrt h/s).
+\end{equation}
+The errors are summable, as are the conditional variances
+$O((h/s)^2)$ of the quadratic terms. Markov's inequality and the
+martingale maximal inequality bound the accumulated errors on every
+prefix by $O(1)$ with high fixed probability. This proves \eR{eq:paths}.
+
+Finally each wire has a fixed positive chance per halving of gaining
+a constant. By bounded discrepancy both endpoints occur a positive
+fraction of the time in each half of the move list. Require exactly
+one reset, to the first endpoint in the first half. The other
+endpoint then earns the gain in the second half. Azuma's inequality
+for the centered indicators gives failure probability $e^{-\Omega(j)}$
+at entrance $j$. Sum over $j\ge d_0$ and the three wires.
+\end{proof}
+
+\paragraph{Paying for the copies.}
+Start with $\lceil C_*R_1^{1000}\rceil$ copies of the main polynomial,
+each with three wires of length $\lceil e^{d_0}\rceil$.
+On each use $C(H,K)$ with $H=R_1^{200}$ and $K=2d_0^{30}H$,
+orienting them cyclically in held, reader input and reader output order.
+Interpolation costs
+\begin{equation}\label{eq:initial-scalar}
+                O(R_1^{1000}R_1^{1200}M_{R_1}(n))=O(2^n).
+\end{equation}
+
+In the first stage keep a nominal ratio starting at $2d_0^{30}$.
+Before halving $j$ double it until it is at least $2D_j^{30}$.
+Each doubling doubles $K$ and halves all wires, rounding down
+(Lemma~\ref{lem:interval}). The final nominal ratio is
+$\Lambda R_1^{30}$ with $2\le\Lambda<4$. Later stages start
+at $H=R^{200}$ and $K$ the nearest integer to $\Lambda R^{230}$.
+
+At each move apply Lemma~\ref{lem:release} on the active wire
+with $P_*=D_j^{30}$ as Farey order and probabilities $1-\theta,\theta$.
+On all pairs change $H,K$ to $H-4P_*,K+2P_*$, by restriction on
+inactive pairs. In $O(R^7)$ moves the changes total $O(R^{37})$,
+or $O(R^{67})$ allowing for doublings. Thus $H\ge10P_*$,
+$K\ge P_*(H+P_*^2)$ throughout and stage exits have the auxiliary
+sizes of Lemma~\ref{lem:shrink}.
+
+\emph{Changing the scale.}
+Put $k=2^{2200}$. At a nonfinal exit apply Lemma~\ref{lem:shrink}
+on each pair in turn with $H_1=(R/2)^{200}+2k$ and $K_1$ the nearest
+integer to $\Lambda(R/2)^{230}$. The relative errors are at most
+$R^{-3}$ for large $R_0$. Each wire grows by at least
+$2^{30}(1-O(R^{-2}))$. Group the resulting copies in packets of
+$k$ and apply Lemma~\ref{lem:lengthen} with the auxiliary whose
+reader output is the polynomial output. Drop $2k$ degrees on the
+other two. Thus $J$ identical copies give at least
+\begin{equation}\label{eq:population}
+          2^{-1000}(1-O(R^{-2}))J-O(R^{100})
+\end{equation}
+copies at the next sizes, since $2^{3\cdot400}/k=2^{-1000}$.
+
+Each input length $a$ grows to at least $ka-O(K_1+H_1)$.
+The next stage needs $z_i M_{R/2}(R)(1+O(R^{-6}))$ on leg $i$
+since its phase rounding meshes decrease geometrically from at most
+$O(M_{R/2}(R)/R^6)$. As $a=z_i M_R(R)+O(1)$ and
+\[
+           M_{R/2}(R)/(kM_R(R))=(1-4R^{-2})/(1-R^{-2}),
+\]
+the slack $\Omega(kM_R(R)/R^2)$ dominates $K_1+H_1$.
+Crop both inputs and their product. The assigned output length is free.
+
+\emph{Wire sizes.}
+Require every wire to have size at least $D_j^{110}$ before a move
+and $R^{150}$ at stage exit. Then $p_0\le4D_j^6$ gives raw wires
+above $P_*^3$ and probabilities above $2/P_*$. In
+Lemma~\ref{lem:release} each probability changes by a relative
+$O(D_j^{-24})$. Thus each wire can grow by its ideal multiplier
+times $1-O(D_j^{-24})$, including the raw division floor.
+
+Let $\ell$ count doublings minus $30$ per change of scale.
+Crop to sizes determined by $G$ alone at the current time,
+\begin{equation}\label{eq:actual-wires}
+              V_i=\left\lfloor\exp(d_0+G_i-\ell\ln2-\lambda)\right\rfloor .
+\end{equation}
+Increase $\lambda$ from zero by a sufficiently large fixed multiple
+of $D_j^{-24}$ per move or doubling and $R^{-2}$ per scale change.
+This covers the above losses and every floor up to the first failed
+test. The loss stays bounded since
+$\sum_R(R^{-2}+\sum_{j\text{ in stage }R}(1+r_j)D_j^{-24})=O(1)$.
+In the first stage $2^\ell=O(D_j^{30})$ and thereafter
+$2^\ell=\Lambda R^{30}/(2d_0^{30})$. The seed up to $j=d_0$ and
+the lower bound in Lemma~\ref{lem:shape-cost} afterwards now ensure
+all tests pass on the favorable paths, since every exit has $j\ge n/2$.
+
+\emph{Pooling equal copies.}
+Keep the current output and the rounded gains now and at phase entry,
+including the entering output to fix the targets. These determine all
+lengths. Keep only gains within $CR$ of their respective centers
+$gZ(s)$, using halving entrance times. This preserves the favorable
+paths by \eR{eq:paths}, since gains within a phase are $O(h)$.
+The six indices have $O(R^{14})$ values each, giving $O(R^{84})$
+states at any time.
+
+Divide counts by $R^{1000}$, so the new divisor cancels $2^{-1000}$
+in \eR{eq:population}. Compare with mass $C_*$ following the same
+updates and discards. Multiply each transition probability by
+$1-O(D_j^{-24})$ and each scale change by $1-O(R^{-2})$.
+Their loss factors have product bounded below. The sum of positive
+deficits of actual normalized counts against these masses grows
+by at most the new additive errors, since row sums are at most one.
+By Lemma~\ref{lem:release} and \eR{eq:population} the total is
+\[
+ O\left(\sum_{R\text{ dyadic}\ge R_0}
+        R^{84}\big(R^7R^{60}+2^{1000}R^{100}\big)R^{-1000}\right)=O(1).
+\]
+Taking $C_*$ large leaves $\Omega(R^{1000})$ actual copies in the
+states reached by favorable paths at the chosen exit.
+
+\paragraph{Completing the product.}
+At this exit the wires are exponentially large in $n$, so we can
+use the last map of Lemma~\ref{lem:interval} on all three pairs.
+This restores $2^\ell$ up to constants and gives $\Omega(R^{2200})$
+independent copies. Their log wire sizes $Y$ can differ.
+By \eR{eq:paths}, \eR{eq:actual-wires} and the prescribed exit bound,
+each satisfies
+\[
+      Y=gZ(s)-a+O(1),\qquad a=-\Pi G,\quad p\cdot a=0,\quad |a|\le C\sqrt s.
+\]
+Each remaining polynomial supplies $\Omega(M_R(R))$ independent
+scalars by evaluation at as many distinct points as the smaller
+input length, with right inverses on both inputs.
+
+Let $x_1\ge x_2\ge x_3$ be the desired log sides and put $q(a,b)=ab/(a+b)$.
+For $x_3\le q(x_1,x_2)$ pad to threshold and use
+\cite[Theorem~1.3]{thin} at cost $O(e^{x_1+x_2})$. Take base
+$\lceil e^{(x_1+x_2)/2}\rceil$ and normalize the two long exponents
+to sum to two. The bound is uniform for comparable long logs.
+We take the two long logs sufficiently large after $R_0$ since bounded
+sizes are immediate.
+
+Otherwise put $w=W(x)=\ln P$ and $\delta=(x_3-q(x_1,x_2))/w$.
+By \eR{eq:exponent},
+\[
+       \ln(P/D)=w-x_1-x_2
+       =\frac{(x_1+x_2)^2}{4x_1x_2x_3}(\delta w)^2\asymp\delta^2w .
+\]
+Choose the largest dyadic $R$ with $s=R\ln2\le\min(w/4,\delta^{-2})$,
+raising $R$ to $R_0$ if necessary. To finish below threshold aim for
+\[
+ x'=x+B_0\sqrt s\,e_3,\qquad w'=W(x'),\qquad g=x'/w',\qquad
+ n=\left\lceil(w'+\tfrac12\ln(w'/s))/\ln2\right\rceil .
+\]
+Use $B_0=0$ at $R_0$ and a large constant otherwise.
+Then $w'=w+O(1)$ by the square identity since $\delta\sqrt s\le1$
+when we shift. We may use a fixed compact enlargement of the
+directions, then choose $B_0$ and finally $R_0$ large. When we shift,
+the short side stays shortest since its gap from threshold is
+$O(w/\sqrt s)$ and $x_2-q(x_1,x_2)\asymp w$.
+The chosen exit occurs since $R\le n/4$. By \eR{eq:initial-scalar}
+the cost is $O(e^w\sqrt{w/s})=O(e^w(1+\delta\sqrt w))$.
+
+We have $Z(s)=w'-s+O(1)$, so
+\[
+              x-Y=sg+a-B_0\sqrt s\,e_3+O(1).
+\]
+If $R=R_0$ the missing log sides are bounded, so a constant
+number of copies suffices. For $R>R_0$ the gap above threshold at
+$sg$ is $(s/w')(\delta w+B_0\sqrt s)
+\le(2+B_0/3)\sqrt s$. Adding $a$ changes the gap by at most
+$3C\sqrt s$ as the derivatives of $q$ are bounded by one.
+Thus the missing sides are below threshold by $\Omega(\sqrt s)$
+for large $B_0$. Their two long logs sum to at most $s+O(1)$,
+since $p=(1,1,0)+O(1/\sqrt s)$ by \eR{eq:exponent} and $p\cdot a=0$.
+
+Write $T(y)$ for the product with log sides $y$ before rounding.
+Reserve $v=2200\ln R$ on the first wire. In each copy complete
+$T(x-ve_1)$ by supplying $T(x-Y-ve_1)$ and cropping.
+Its logs are comparable to $s$ and the threshold test changes by
+only $O(\ln s)$. Padding to threshold costs $O(e^{s-v})$, covered
+by the polynomial since $M_R(R)\asymp e^{s-v}$.
+The $\Omega(e^v)$ identical products now supply the reserved wire
+by identifying their held inputs. A bounded number of repetitions
+of the construction covers all constant shortfalls.
+\hfill$\square$
+
+\section{Sharing scalar multiplications across widths}\label{sec:pack}
+
+\paragraph{Applying Lemma~\ref{lem:pack-nearby} to batches.}\label{par:share-batches}
+Suppose $U_{r_i}\otimes X\unrhd T_i\otimes U_b\otimes Y$ for
+matrix products $T_i$ and fixed nonzero $X,Y$ and $b\ge1$.
+Apply \eR{eq:compress} to all formulas. The factor $V$ cancels from the dimension
+and price ratios in \eR{eq:spacing}. Each $T_i$ attains the center
+bound, so check \eR{eq:spacing} on the $T_i$ alone with
+$q_i=f(T_i)$ and $Q=M_h(V)/f(V)$, where
+$\ln Q\lesssim\Delta(Y)+A\sqrt{\log b}$. Then
+\[
+         \sum_i\frac{b q_i f(Y)}{r_i f(X)}
+         \ \lesssim\ \sum_i\frac{q_i f(V)}{r_i f(W)}\le4.
+\]
+For $b=1$ take $W=X$, $V=Y$.
+
+We will vary only the third side. Write $p_3=h_1+h_2$. Increasing
+its logarithm by $s$ increases $\ln q_i$ by $p_3s$ and the weighted
+log dimensions on the first two legs by $h_1s,h_2s$. Thus the exact
+spacing condition is
+\begin{equation}\label{eq:step}
+      (1-p_3)\min(h_1,h_2)\,s\ \ge\ \ln(16Q).
+\end{equation}
+
+\paragraph{Middle dimensions at a fixed size.}
+\widthatonesize*
+
+\begin{proof}
+Fix a compact interval $J\subset(1/2,\infty)$ and put $x=\ln N$.
+We prove
+\[
+ \int_J\frac{d\beta}{H(\mm NN{N^\beta})}\lesssim_J x^{-1/2}.
+\]
+Divide $J$ into $O_J(\sqrt x)$ intervals of length at most $1/\sqrt x$.
+On one centered at $\gamma$, use the optimal arms for $(1,1,\gamma)$.
+For $T=\mm NN{N^\beta}$, \eR{eq:tangent} gives
+$f(T)\asymp\asymrank(T)$ throughout the interval.
+All arms and $1-p_3$ are bounded below on $J$. Thus a grid of step
+$L/x$ for a large fixed $L=L(J)$ meets \eR{eq:step} with $Q=1$,
+since the rounded log width grows by at least $L-\ln2$. Applying
+Lemma~\ref{lem:pack-nearby} with $W=U_1$ and $r_i=B(T_i)$ bounds
+the sum of $1/H(T_i)$ on each translate of the grid by $O_J(1)$.
+Integrating over one step gives $O_J(1/x)$ per interval.
+
+Choose $J$ meeting the given set in positive measure. On a subset
+of positive measure a single integer $M$ bounds both the implied
+constant and the starting size, by countable union. There $H\le MF(N)$
+for $N\ge M$. Integrating gives $F(N)\gtrsim\sqrt{\log N}$.
+\end{proof}
+
+\section{Counting inexpensive products across sizes}\label{sec:squares}
+
+For a fixed shape Appendix~\ref{sec:comparison} gives a sharp sum over
+sizes. For almost every shape we want a bound at \emph{every} large
+size. We count the shapes that admit even one inexpensive product
+in a block, then sum over blocks. The construction now needs
+independent products to complete the missing wires.
+
+As before, $T(x)$ has log sides $x$ before rounding. Let $v$ have
+positive coordinates whose reciprocals form a strict triangle.
+
+\begin{lemma}[Counting products of bounded overhead]\label{lem:count}
+Let $D=\lfloor M/(\log M)^3\rfloor$ for large $M$, and take a block
+$[J,J+D)$ with $M\le J<2M$. Consider a list of $n$ products $T(x_i)$
+with integer indices $j_i$ in the block and $H(T(x_i))\le L$.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item \emph{Varying exponent.} Take $v=(1,1,\gamma)\ln2$,
+$\gamma>1/2$, and $x_i=j_i(1,1,\beta_i)\ln2$ with
+$|\beta_i-\gamma|\le\sqrt D/M$. Choose at most one $\beta_i$
+in each grid cell of length $1/M$. The $j_i$ may coincide.
+\item \emph{Two varying exponents.} Take $v=(1,b,c)\ln2$ and
+$x_i=j_i(1,b_i,c_i)\ln2$ with $|b_i-b|,|c_i-c|\le\sqrt D/M$.
+Choose at most one pair $(b_i,c_i)$ per square grid cell of side $1/M$.
+\end{enumerate}
+Uniformly on compact subsets of the indicated directions,
+\[
+ n\ \le\ (\log M)^{O(1)}
+ \begin{cases}
+ L^{2\max\{1,\gamma\}}&\text{in case 1},\\
+ L\sqrt D&\text{in case 2}.
+ \end{cases}
+\]
+\end{lemma}
+
+\typicalproducts*
+
+\begin{proof}[Proof of Theorem~\ref{thm:fixed}]\phantomsection\label{sec:directions}
+For (i) apply \eR{eq:ray} to the identity $U_1\unrhd U_1$ and
+$v=(a,b,c)\ln2$, so $A^2\asymp s$. For the reverse bound take $r=1$.
+Theorem~\ref{thm:construct} gives $H(T_{2^j})\lesssim\sqrt{1+sj}$ by rounding.
+Sum $1/(1+sj)$ by integral comparison. The two density statements
+now follow exactly as on p.~\pageref{proof:both}. In particular the
+constant-factor lower bound there holds for every $r$ simultaneously,
+with $\sqrt j$ replaced by $\sqrt{j/(1+s\log r)}$ at each fixed shape.
+
+For the remaining lower bounds cover $[M,2M)$ by $O(\log^3 M)$
+blocks. Choose $A$ sufficiently large on each compact set of
+directions. The upper bound follows from Theorem~\ref{thm:construct}.
+For (ii) and (iii) first set $a=1$. Divide a compact box of pairs
+$(b,c)$ or an interval on the line $(1,\beta)$ into boxes of side
+$\sqrt D/M$, then into cells of side $1/M$. In each index block
+mark a cell if some product there has overhead at most
+\[
+ L=(\log M)^{-A}
+ \begin{cases}
+ \sqrt M &\text{in the plane},\\
+ M^{1/(4\max\{1,\gamma\})}&\text{on the line}
+ \end{cases}
+\]
+where $\gamma$ is the center of the small box on the line.
+Changing $\gamma$ within that box changes $L$ by a bounded factor.
+Take one witness per marked cell. A box has $\asymp D$ cells
+in the plane and $\asymp\sqrt D$ on the line. Cases 2 and 1 bound
+the fraction marked, respectively, by
+\[
+ (\log M)^{O(1)}\,L/\sqrt D,\qquad
+ (\log M)^{O(1)}\,L^{2\max\{1,\gamma\}}/\sqrt D .
+\]
+Including all the index blocks, both are $O((\log M)^{-2})$ for
+large enough $A$. Apply Borel--Cantelli over dyadic $M$ and exhaust
+the directions by countably many compact boxes. Crop to the preceding
+power of two, losing a bounded factor. This works for all large real
+sizes. Rescaling $N$ to $N^a$ and $(b,c)$ to $(b/a,c/a)$ gives
+(ii) by Fubini. Appendix~\ref{sec:divergence} explains why a countable
+union over characteristics suffices.
+\end{proof}
+
+\paragraph{From polynomial products to matrix products.}
+As the wires grow, we can wait to see which inexpensive product
+in Lemma~\ref{lem:count} they can complete. We first compute
+the price of the missing wires.
+
+With $p=\nabla W(v)$ we have $x_i=j_i v+O(\sqrt D)$, so
+\eR{eq:tangent} applies to every candidate. For $\sqrt D\le t\le2\sqrt D$
+put
+\[
+ q=(J+3D)v-te_3,\qquad w_i=q-x_i,\qquad
+ A_{\rm in}=\lceil e^{p\cdot q}\rceil.
+\]
+The same auxiliary matrix product $C$ supplies the starting wires
+at every width. We return it unchanged and measure the output
+by its price $Y$ relative to the input, before rounding sides,
+\begin{equation}\label{eq:yield}
+ U_{A_{\rm in}}\otimes C\ \unrhd\
+ \left(\bigoplus_i U_{n_i}\otimes T(w_i)\right)\otimes C,\qquad
+ Y=\frac{\sum_i n_i e^{p\cdot w_i}}{A_{\rm in}} .
+\end{equation}
+
+\paragraph{Collecting independent answers.}
+To use the same rounding argument for moving widths in
+Appendix~\ref{sec:tracking}, suppose only that $w_i=q-x_i$ and at most
+$D^2$ indices occur. Let $b_i\le B_*$ be positive integers,
+$r_i=B(T(x_i)^{\oplus b_i})$, and put
+\[
+  F_i=\frac{b_i e^{p\cdot x_i}}{r_i}\le1,\qquad
+  Y_F=\frac{\sum_i n_i e^{p\cdot w_i}F_i}{A_{\rm in}} .
+\]
+Suppose $Y_F\ge y>0$ throughout $\sqrt D\le t\le2\sqrt D$,
+where only the third log side of $q$ varies, at unit speed.
+Put $R=D^2B_*$ and $k=\lceil 2R/y\rceil$. Repeat \eR{eq:yield}
+in direct sum $k$ times. Every group of $r_i$ copies at index $i$
+supplies $b_i$ outputs $T(x_i)\otimes T(w_i)$, each cropping to
+$T(q)$ since rounding both factors up suffices. The output count is
+\[
+ \sum_i b_i\left\lfloor\frac{k n_i}{r_i}\right\rfloor
+ \ge k A_{\rm in} e^{-p\cdot q}Y_F-\sum_i b_i\ge R .
+\]
+Retain $R$ outputs. The conversion from $k A_{\rm in}$ copies of
+$C$ to $R$ copies of $T(q)\otimes C$ has price ratio
+$R f(T(q))/(k A_{\rm in})\gtrsim y$, since $y\le Y\le1$ by
+monotonicity and $f(T(w_i))\ge e^{p\cdot w_i}$. Apply Appendix~\ref{sec:pack} with common product $C$
+on both sides and $b=R$. For any step $s$ meeting \eR{eq:step},
+\begin{equation}\label{eq:packets}
+ y\lesssim s/\sqrt D,\qquad \ln Q=O(1+A\sqrt{\log R}).
+\end{equation}
+Indeed the sum over the $\gtrsim\sqrt D/s$ grid points is bounded.
+An extra $\ln 2$ in the step covers rounding of the log side.
+
+\begin{lemma}[Stopping estimate]\label{lem:return}
+For a nonempty list as in Lemma~\ref{lem:count}, assume also
+$n\ge\sqrt D$ in case 2. There is one matrix product $C$ such
+that for each $\sqrt D\le t\le2\sqrt D$, the degeneration
+in \eR{eq:yield} is possible with
+\begin{equation}\label{eq:return}
+ Y\ \ge\ (\log D)^{-O(1)}
+ \begin{cases}
+ n^{1/(2\max\{1,\gamma\})}/\sqrt D&\text{in case 1},\\
+ n/D&\text{in case 2}.
+ \end{cases}
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of Lemma~\ref{lem:count} from Lemma~\ref{lem:return}]
+The omitted short lists satisfy the count since $L\ge1$ on nonempty lists.
+Otherwise take $B_*=b_i=1$. By tangency
+$F_i\gtrsim1/L$, so $Y_F\gtrsim Y/L$. On compact sets of strict
+directions, $(1-p_3)\min(h_1,h_2)$ is bounded below. Thus a large
+constant times $1+\sqrt{\log R}$ suffices for $s$ in \eR{eq:packets}.
+Comparison with \eR{eq:return} gives both counts.
+\end{proof}
+
+\paragraph{Turning probabilities into independent products.}
+We use the copy calculation of Appendix~\ref{sec:live} at one scale.
+The auxiliary polynomials are paid for once and recovered at each stop.
+
+\begin{lemma}[Realizing a splitting rule]\label{lem:realize}
+Start a polynomial of size $S$ with $\ln S=O(D)$, $D\le M$.
+Run $O(D)$ halvings, each in $r_*$ equal decrements,
+$2\le r_*\le2M^{30}$, with $e^{o(M)}$ states in all. A state fixes the current polynomial,
+output leg, move number, gains and next move. Gains may be rounded down
+to mesh $M^{-50}$ at each move. At each retained stop both input
+lengths are at least a constant times $Se^{-u}$.
+
+Put $C=S_{\lceil M^{1000}\rceil}$. From $U_l\otimes C$ we can obtain, in direct
+sum over retained states of probability $\pi$ at time $u$, at least
+\begin{equation}\label{eq:payment}
+        c l\pi e^{-u}-\exp(O(D)+o(M))
+        \quad\text{copies of } T(G)\otimes C
+\end{equation}
+per state, with $c>0$. Here $G$ records the gains at that state.
+
+We may restart at a stop with a fresh polynomial, for $O(1)$ runs
+in all. Then $G,u$ are cumulative and $\pi$ is the probability of
+the sequence of stops. Suppose each retained sequence selects an
+index $i$ with $w_i\ge G$, $p\cdot w_i=O(D)$ and
+$B(T(w_i-G))\le L_*$, where $L_*$ may depend on the sequence.
+For any $0\le F_i\le1$ we can realize \eR{eq:yield} with
+\begin{equation}\label{eq:completion}
+ Y_F\ge c\,\mathbb E\left[\mathbf1_{\rm kept}
+          e^{p\cdot w_i-u}F_i/L_*\right]-\exp(O(D)+o(M))/A_{\rm in}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Take $P=\lceil M^{100}\rceil$, $H=\lceil M^{300}\rceil$ and $b=2P$.
+For $C_0SH^6$ positions, interpolate the polynomial and three
+$C(H,H)$, and enlarge each starting wire by a large constant
+using a fixed square. Trade a factor $b$ on each wire to get
+$C(H,bH)$ by Lemma~\ref{lem:interval}. Use the splits of
+p.~\pageref{sec:split-rule} and Lemma~\ref{lem:release}, restricting
+inactive pairs as in Appendix~\ref{sec:live}. Over $O(M^{31})$
+moves both cutoffs change by $O(M^{31}P)=o(H)$.
+
+Positive probabilities are at least $1/(2r_*)$, so the relative
+loss in each and in the corresponding wire multiplier is $O(M^{-70})$.
+Indeed even the traded wires have size $\Omega(M^{900})$ and the
+raw divisors are at most $2r_*$. At move $j$ crop each wire to its
+traded size times $e^{G_i}(1-O(M^{-70}))^j$, rounded down.
+Nonnegative gains keep the wires large enough for the next split.
+Pool equal states. As in Appendix~\ref{sec:live}, the multiplicative
+factors have product $1-o(1)$ and the total deficit increases by at
+most $2P^2$ per state since outgoing probabilities sum to at most one.
+
+At a stop Lemma~\ref{lem:interval} recovers $\Omega(H^6)$ copies
+and a factor $\Omega(b)$ on each wire, enough for $T(G)\otimes C$
+by the initial enlargement. Evaluation gives $\Omega(Se^{-u})$
+scalars. Multiplying by the initial count
+$\lfloor l/(C_0SH^6)\rfloor$ and allowing $O(SH^6)e^{o(M)}$
+for losses gives \eR{eq:payment}.
+
+At a restart apply the same bound conditionally, carrying earlier
+wires and reusing $C$. Rounding both factors up covers the sum of
+the log gains. For \eR{eq:completion} take $l=A_{\rm in}$ and group
+the final copies by $B(T(w_i-G))$ to supply $T(w_i)$.
+The additive errors, including one lost group per sequence, total
+$\exp(O(D)+o(M))$ even after weighting by $e^{p\cdot w_i}F_i$,
+since there are $e^{o(M)}$ sequences.
+\end{proof}
+
+\section{Steering the polynomial product}\label{sec:exceptions}
+
+Each candidate $i$ sets a time $p\cdot w_i$ and a position $\Pi w_i$
+for the missing wires. As in Appendix~\ref{sec:comparison},
+we choose the bias $b$ by taking the gradient of a log heat average.
+Here the targets can have different centers. We use entropy to
+bound the expected cost of steering toward them.
+
+\begin{proof}[Proof of Lemma~\ref{lem:return}]
+Use $x,Z$ from p.~\pageref{sec:transfer} with initial output $O=e_3$.
+Put $\ell=\ln D$, $\epsilon=D^{-10}$, $s_0=\ell^{100}$,
+$m=\ell s_0$, $h=\lceil\ell^{14}\rceil\ln2$. Test candidate $i$
+at the first phase boundary $u$ with
+$s_i=p\cdot w_i-m-u\le s_0$. Stop at the first hit
+$|x-a_i|\le C_0\sqrt m$, where $a_i=-\Sigma^{-1/2}\Pi x_i$.
+Break ties by index and delete misses. Fail when no candidates remain.
+At a hit with $|Z|\le3\ell$, the residual $d=w_i-G$ satisfies
+\begin{equation}\label{eq:hit}
+ p\cdot d=m+s_i-Z\asymp m,\qquad |\Pi d|\lesssim\sqrt m .
+\end{equation}
+
+\phantomsection\label{proof:complete}Thus $d=(p\cdot d)g+O(\sqrt m)$
+has positive comparable coordinates and $W(d)=p\cdot d+O(1)$
+by \eR{eq:tangent}. Theorem~\ref{thm:construct} gives
+$B(T(d))\lesssim e^{p\cdot d}\sqrt m$.
+Use $r_*=2^{\lceil30\log_2 D\rceil}$ moves per halving and
+$k\asymp D$ halvings in whole phases, enough for all tests.
+Start at $S=2^{2k}$, adding the phase totals backwards from nearly
+equal lengths summing to $2^k+1$ as on p.~\pageref{sec:transfer}.
+This ensures integral moves and input lengths comparable to $Se^{-u}$
+at the tests. Round gains as in Lemma~\ref{lem:realize}. The total
+error $O(M^{-19})$ fits \eR{eq:phase}. Store the gains and output now and
+at phase entrance, with the move number. The active list depends
+only on time, so a bias chosen from the entrance state requires
+only polynomially many states.
+
+Keep the hits with $|Z|\le3\ell$. Since $D=o(M)$ and
+$p\cdot q=\Omega(M)$, \eR{eq:completion} with $F_i=1$ gives
+\[
+ Y\gtrsim m^{-1/2}\mathbb E[\mathbf1_{\rm kept}e^Z]-e^{-\Omega(M)}
+ \qquad (p\cdot w_i-u-p\cdot d=Z).
+\]
+Here the completion costs only a power of $\log D$ beyond the
+tangent price. The earlier bound \cite[Theorem~1.4]{thin} would
+cost $2^{O((\log m)^2)}$.
+Writing $B_0$ for the logarithm of the case-dependent factor in
+\eR{eq:return}, we need the expectation to be at least
+$\exp(B_0-O(\log\ell))$. Here $-\ell/2\le B_0\le O(1)$.
+
+\paragraph{Choosing the bias.}
+Let $\mathcal H_t$ average a Gaussian shift of covariance $tI$ and
+write $\bar f=\mathcal H_{s_0}f$. At a phase start put
+\[
+ K_i=s_i^{-1}e^{-|x-a_i|^2/(2s_i)},\quad
+ U=\epsilon+\sum_i K_i,\quad
+ b=\nabla\ln\bar U,\quad
+ \mu=\frac1{\bar U}\sum_i\frac{\bar K_i}{s_i}.
+\]
+Here $\bar K_i$ replaces $s_i$ by $s_i+s_0$. Thus $b$ averages the
+velocities $(a_i-x)/(s_i+s_0)$ with weights $\bar K_i/\bar U$.
+Smoothing at scale $s_0$ lets us differentiate only Gaussian densities.
+
+Initially $\bar U_0(x_0)\asymp n/D$ since $s_i(0)\asymp D$ and
+$|a_i|,|x_0|\lesssim\sqrt D$. Throughout, $U\lesssim\ell$ even
+before deletions. Indeed group $s_i\in[s,2s)$ and consider centers
+within $k\sqrt s$ of $x$ for $k\ge1$. Their $\Pi x_i$ differ by
+$O(k\sqrt s)$ and $p\cdot x_i$ by $O(s)$, so the first coordinates
+give variation $O(s+k\sqrt s)$ in $j_i$. Subtracting a multiple of
+$v$ from $\Pi x_i$ to zero the first coordinate gives $x_i-j_i v$,
+of norm $O(\sqrt D)$ and variation $O(k\sqrt s)$. Dividing by
+$j_i\ln2$, each varying exponent spans
+$O(1+k\sqrt s+(s+k\sqrt s)\sqrt D/M)=O(k\sqrt s)$ grid cells.
+There are at most $O(k^2s)$ centers in the disk. Sum Gaussian tails
+and then dyadic $s$.
+
+\paragraph{The remaining cost.}
+For symmetric $R$ write $J_R(f)=(\nabla f)^tR\nabla f/(2f)$.
+At phase starts $v$ after deletions charge
+\[
+ C_v=J_Q(U_v)+\frac1\ell\sum_i K_{i,v}/s_i(v),\qquad
+ A_u=5\ell\epsilon+h\sum_{v\ge u}\mathcal H_{v-u+s_0} C_v,\qquad
+ \Phi_u=-A_u/\bar U_u .
+\]
+Sum over all scheduled starts before the last test. Use the same
+$A_u$ before and after each test. For $i$ active at $v$,
+$\mathcal H_{v-u+s_0}K_{i,v}=\bar K_{i,u}$, so the extra charge
+beyond $J_Q$ contributes $O(\bar U_u)$ by a harmonic sum.
+
+Set $U_*=e\sup U=O(\ell)$. For $f=U_{v+h}$ before deletions,
+$\mathcal H_h f=U_v$. The reverse local logarithmic Sobolev inequality
+\cite[Proposition~3.3(9)]{bakry} gives
+\[
+ hJ_I(U_v)\le \mathcal H_h(f\ln(f/U_*))-U_v\ln(U_v/U_*).
+\]
+Indeed weighting a Gaussian shift $Y$ by $f(x+Y)/U_v(x)$ gives mean
+$h\nabla\ln U_v$ by differentiation. Relative entropy against the
+original Gaussian is at least the squared mean divided by $2h$,
+by comparison with the translated Gaussian.
+Deletion increases $f\ln(f/U_*)$, so averaging, telescoping and
+using Jensen gives
+\begin{equation}\label{eq:entropy}
+ h\sum_{v\ge u}\mathcal H_{v-u+s_0}J_I(U_v)
+ \le \bar U_u\ln(U_*/\bar U_u).
+\end{equation}
+Thus $-O(\ell)\le\Phi\le0$ by $Q\preceq I$. A miss deletes smoothed
+mass $O(D^{-40})$ for large $C_0$, so $\Phi$ jumps by
+$O(\ell D^{-30})$. On failure $\Phi=-5\ell$.
+
+\paragraph{The initial cost.}
+In case 2, \eR{eq:entropy} already gives
+$\Phi_0(x_0)\ge\ln(n/D)-O(\log\ell)$.
+In case 1 the centers and $x_0$ lie on the line of
+$\Sigma^{-1/2}\Pi e_3$, which we take as horizontal.
+Symmetry in the first two wires diagonalizes $Q$ in these axes.
+For the perpendicular direction use $d=(1,-1,0)$ in the phase
+calculation. Since $|b|^2=2\sum d_i^2/z_i$, its coefficient is
+$2p_3 z_1$. Thus $Q=\operatorname{diag}(a,1-a)$,
+$a=1-2p_3z_1=1/(2\gamma)$.
+
+Put $\rho=\min(a,1/2)$. Charge $\rho I$ by \eR{eq:entropy}.
+The remainder is vertical if $a<1/2$, and a nonnegative multiple
+of $\operatorname{diag}(1,-1)$ otherwise. Write $t=v+s_0$ and
+evaluate heat averages at $x_0$.
+For the vertical cost Cauchy--Schwarz gives
+\[
+ 2J_{e_2e_2^t}(U_v)\le\sum_i(\partial_2 K_{i,v})^2/K_{i,v}
+   =\partial_{22}U_v+\sum_i K_{i,v}/s_i(v).
+\]
+After $\mathcal H_t$ the derivative is nonpositive since the
+surviving kernels at time zero are centered on the line.
+Summing with step $h$ thus costs at most
+$\bar U_0(\tfrac12\ln D+O(1))$ for $J_{e_2e_2^t}$.
+
+For $D_*=\partial_{11}-\partial_{22}$ and Gaussian density
+$\varphi_t$ centered at $x_0$, integration by parts gives
+\[
+ 2\mathcal H_t J_{\mathrm{diag}(1,-1)}(U_v)
+ =\mathcal H_t D_* U_v-\int D_*(\varphi_t U_v)\ln U_v .
+\]
+The first term is $O(\bar U_0/D)$ by the same convolution identity.
+The integral is nonnegative. Indeed each component of
+$\varphi_t U_v$ is a circular Gaussian centered on the line,
+including $\epsilon\varphi_t$. In coordinates $(X,Y)$ about that
+center its $D_*$ derivative is $X^2-Y^2$ times a positive radial
+factor. On each circle $\ln U_v$ is convex in $X$ as the log of a
+sum of exponentials of affine functions. Its even part $F$ increases
+with $|X|$. Reflect in $X$ then interchange $X,Y$ to use
+$(X^2-Y^2)(F(X)-F(Y))\ge0$.
+Thus in case 1
+\[
+ \Phi_0(x_0)\ge \rho\ln(n/D)-(1-2\rho)\tfrac12\ln D-O(\log\ell)
+               =B_0-O(\log\ell).
+\]
+
+\paragraph{From Gaussian steps to polynomial splits.}
+Weight a Gaussian shift $Y$ of covariance $hI$ by
+$\bar U_{u+h}(x+Y)/\bar U_u(x)$ before deletions, as in
+\cite[Theorem~1, (2.7)]{tzen}. Since $A_u-\mathcal H_h A_{u+h}
+=h\bar C_u$, Cauchy--Schwarz gives
+\begin{equation}\label{eq:drift}
+ \mathbb E\Phi_{u+h}(x+Y)-\Phi_u(x)=h\bar C_u/\bar U_u
+       \ge h b^t Q b/2+h\mu/\ell .
+\end{equation}
+The first term pays for the expected loss in $Z$ in \eR{eq:phase}.
+We bound the cost of replacing $Y$ by the split increment $X$.
+
+Write $\nu=\mu+\epsilon$. We use
+\[
+ |b|\lesssim\sqrt{\ell\nu},\qquad
+ (|\nabla\Phi|,|\nabla^2\Phi|,|\nabla^3\Phi|)
+ \lesssim\ell^4(\sqrt\nu,\nu,\nu/\sqrt{s_0}).
+\]
+For a Gaussian of variance $t$, each of the first three derivatives
+costs $O(\sqrt{\ell/t})$ within radius $C\sqrt{t\ell}$. Beyond it
+the density and derivatives have size and mass $O(D^{-100})$ for
+large $C$. Thus $C_v\lesssim\ell\sum_i K_{i,v}/s_i(v)+D^{-50}$
+by Cauchy--Schwarz. Differentiate the averaging density in $A_u$.
+With $t=v-u+s_0$ and $S=s_i(u)+s_0$ its convolution with
+$K_{i,v}$ returns $\bar K_{i,u}$. For two derivatives use
+\[
+ \sum_{v\ge u:\ i\ {\rm active}}\frac{h}{t(S-t)}
+   =\frac1S\sum_{v\ge u:\ i\ {\rm active}}h
+       \left(\frac1t+\frac1{S-t}\right)\lesssim\ell/S.
+\]
+For one or three use also $s_0\le t\le S$.
+Average with weights $\bar K_i/\bar U$ and use the quotient rule.
+These estimates hold at the next boundary before deletions throughout
+displacements $O(h)$ with the entrance $\nu$, since relevant kernels
+change by factors $1+o(1)$ and farther tails remain negligible.
+
+Gaussian differentiation gives $\mathbb E Y=hb$ and
+$\mathbb E YY^t=hI+h^2\nabla^2\bar U/\bar U=hI+O(h^2\ell\nu)$.
+The tilted tail beyond $h$ is negligible through third moments since
+the weight is at most $U_*/\epsilon$. As $\nu\lesssim\ell^{-100}$,
+we have $|b|\le\ell^{-40}$. By \eR{eq:phase}, the differences
+in means and second moments are $O(\sqrt{\ell\nu})$ and
+$O(\sqrt h)$ respectively. Taylor expansion of $\Phi_{u+h}$ through
+order two in both steps thus costs, including the log price error,
+$O(\ell^4\nu(\sqrt h+h^3/\sqrt{s_0}))=o(h\nu/\ell)$.
+The extra $h\mu/\ell$ in \eR{eq:drift} absorbs this up to
+$O(h\epsilon/\ell)$. Thus conditionally before deletions,
+\begin{equation}\label{eq:sub}
+                      \mathbb E\Delta(Z+\Phi)\ge-O(D^{-8}).
+\end{equation}
+
+\paragraph{Selecting the successful histories.}
+Sum \eR{eq:sub} including the negligible jumps.
+At termination $\mathbb E(Z+\Phi)\ge B_0-O(\log\ell)$, whence
+$\mathbb E Z\ge-\ell/2-O(\log\ell)$. By \eR{eq:phase} we have
+$\mathbb E\sum h b^t Q b=O(\ell)$.
+The centered increments of $Z$ therefore sum to a martingale
+$M_*$ of second moment $O(\ell)$, with $Z\le O(1)+M_*$.
+
+Put $T=B_0-C_3\ln\ell$ with $C_3$ large enough that
+$\mathbb E(Z+\Phi-T)\ge\ln\ell$. On failures with $Z\le3\ell$
+and on the lower tail $Z<-3\ell$ we have $Z+\Phi-T\le0$.
+The upper tail $Z>3\ell$ contributes at most
+$\mathbb E[(Z+\ell)\mathbf1_{Z>3\ell}]=O(1)$ by the second moment
+bound. On retained paths $Z+\Phi-T\le e^{Z-T}$, so
+$\mathbb E[\mathbf1_{\rm kept}e^Z]\ge e^T$ as required.
+\end{proof}
+
+\section{The gap at the threshold}\label{sec:move}
+
+\begin{theorem}\label{thm:gap}
+Let $T=\mm UVK$ with $U\ge V\ge K\ge1$ and $V>1$. Write $(x,y,z)=(\ln U,\ln V,\ln K)$.
+Put $w=x+y$ and $z_*=xy/w$. Suppose $x/y$ is bounded.
+For all sufficiently large $w$, over every field,
+\[
+\begin{aligned}
+ z\ge z_*-\epsilon y/\sqrt w &\quad\Longrightarrow\quad
+ B(T)\ge(1+\delta)\asymrank(T),\\
+ z\le z_*-u y/\sqrt w,\quad u\ge1 &\quad\Longrightarrow\quad
+ B(T)=UV\bigl(1+O(e^{-\lambda u^2}+1/w)\bigr).
+\end{aligned}
+\]
+Here $\epsilon,\delta>0$ are absolute and $\lambda>0$ depends only
+on the bound on $x/y$.
+\end{theorem}
+
+For $U=V=N$ the signed distance $(z-z_*)\sqrt w/y$ equals
+$\sqrt{2\ln 2}\,t$ in Section~\ref{sec:matrix}, up to rounding.
+
+\begin{proof}
+At the threshold two arms of the optimal placement have length zero.
+We open them slightly so that changing a few factors in a tensor
+power saves more on the longest arm than it costs in price.
+
+Fix a large integer $Q$, set $p=1/Q$ and put $\epsilon=d=p^8$. We prove
+$\ln B(T)\ge w+d/4$ on $z_*-d y/\sqrt w\le z\le z_*$.
+Above this window, cropping $K$ to $\lfloor e^{z_*}\rfloor$ puts
+us inside it for large $w$. This suffices if $\ln\asymrank(T)\le w+d/8$.
+Otherwise Theorem~\ref{thm:every} gives the gap since the largest
+leg has dimension $e^w$.
+
+\paragraph{Changing the shape.}
+In this window $R=B(T)\ge\asymrank(T)=e^w$. Let $X$ be the leg
+of dimension $UV$. At $z_*$ the vector in \eR{eq:loss} is
+$\rho(0)=(0,y/w,x/w)$. Use the arms for
+$\rho(t)$ with $t=\sqrt{d/w}$. Since $y\ge\sqrt w$ for large $w$,
+\[
+ h_Y+h_Z=O(tw/y)=O(p^4),\qquad 1-O(p^4)\le h_X\le 1.
+\]
+Reducing the log width from $z_*$ to $z$ costs at most
+$(h_Y+h_Z)(z_*-z)=O(p^4d)$ in log price.
+
+Take large $m$ with $pm,p^2m$ integral. Replace $pm$ factors of
+$T^{\otimes m}$ by the product $T'_m$ with $w'=m(pw-p^2d)$ and
+$\xi'=t/p$ in \eR{eq:loss}, rounding wire sizes down.
+By Appendix~\ref{sec:divergence},
+$\mathrm R(T'_m)\le e^{w'+o(m)}\le R^{pm}$ for large $m$.
+The log dimension on $X$ drops from $pmw$ to at most
+$w'(1-(t/p)^2)$, saving at least $md/p$. The loss in log price
+is smaller. By \eR{eq:loss} and $wt^2=d$,
+\[
+\begin{aligned}
+ \frac{mw-\ln\big(f(T)^{(1-p)m}f(T'_m)\big)}{md}
+ &\le p^2+\frac{h_X}{1-t}\bigl(1-p+p(1/p-1)^2\bigr)+O(p^4)+o_m(1)\\
+ &=1/p-1+O(p^2)+o_m(1).
+\end{aligned}
+\]
+
+\paragraph{Sharing across subsets.}
+Take $L=1/p-1/2$ and $J=\lfloor e^{Ldm}\rfloor$. Split $[m]$
+into $pm$ blocks of size $Q$. Each list of shifts in \eR{eq:agreements}
+selects one position per block, the image of the first position.
+With $b=2$, any two of the $J$ resulting sets intersect in at most
+$2p^2m$ positions since
+$2^{n_{ij}}\le J^2(1+p)^{pm}<2^{2p^2m}$ for $Ld=O(p^7)$.
+
+Use each subset to select the coordinates of a tuple in $[R]^m$
+that index the padded formula for $T'_m$. Each other coordinate
+indexes the same length-$R$ approximant $\widetilde T$ for $T$.
+Give each subset private output spaces on each arm. Sum freely
+over subsets $I$ on $X$, and supply a \emph{common} choice $I'$
+to $Y,Z$ by one wire of size $J$. The full sum then has price at
+most $R^m J^{h_Y+h_Z}$. Its diagonal $I=I'$ is a direct sum of
+$J$ copies of $\widetilde T^{\otimes(1-p)m}\otimes T'_m$.
+
+Fix $I$ and sum over $I'\ne I$. Enlarge $I\cap I'$ to exactly
+$2p^2m$ marked positions in $I$. Put $s=p/16$. Supply the shared
+labels of size $R$ at fractions $(s,1,1)$ on marked positions,
+$(s,s,s)$ elsewhere in $I$ and $(1,1,1)$ outside $I$.
+Each joint map receives all its inputs at one site.
+
+Send the name $I'$ from the center to the $X$ site at $s$ and the
+other two tips, copying it along those two arms where needed.
+This costs at most $(s h_X+h_Y+h_Z)\ln J$. In detail, start with
+a fixed marked block in $I$. For each name permute $I$ to carry
+that block to the prescribed marked positions. The joint map on
+$X$ uses the name to order its inputs. The ordinary maps on $X$
+outside $I$ are fixed. On $Y,Z$ the name orders the joint inputs
+and places the outputs in their private spaces. Each site supplies
+a fixed number of ordinary outputs. These maps are linear on basis
+tuples and simply reindex the sum over $[R]^m$ for each name.
+
+First charge the original output dimensions. Equal fractions cost
+at most $\ln R$ per position since $\ln f(T)\le w$. On a marked
+position $G(sh_X,h_Y,h_Z)\le G(h)=1$. Hence $\ln R\ge w$ and
+\eR{eq:radial-code} bound the excess by
+\[
+ w\big(G(sh_X,h_Y,h_Z)-1+(1-s)h_X\big)
+   =\frac{h_X d(1-s)}{(1-t)s+t}\le d/s .
+\]
+The shorter joint output on $X$ saves at least $(1-s)h_Xmd/p$.
+The other two joint maps are already at the tips. The net saving
+below $m\ln R$, in units of $md$, is at least
+\[
+ (1-s)h_X/p-L(s h_X+h_Y+h_Z)-2p^2/s
+ \ \ge\ 1/p-1/8-O(p).
+\]
+For small fixed $p$ this exceeds $L$ by an absolute constant.
+Thus summing over $I$ costs $o(R^m)$ in price. Subtract the
+mixed terms and pass to the border limit by closedness to get
+\[
+ J f(T)^{(1-p)m} f(T'_m)\le R^m(J^{h_Y+h_Z}+o(1)).
+\]
+As $L(h_Y+h_Z)=O(p^3)$, taking logs, dividing by $m$ and
+sending $m\to\infty$ gives
+$\ln R-w\ge d(1/2-O(p^2))\ge d/4$.
+
+\paragraph{Below the threshold.}
+We retain the tail estimate in the construction of
+\cite[Theorem~1.3 and Appendix~C]{thin}. Put $n=w/(2\ln2)$ and
+$\kappa=2xy/w^2$, so the threshold in bits is $\kappa n$.
+Since $x/y$ is bounded, the target proportions stay in a compact
+subinterval of $(0,1)$.
+The proof there uses $2n-O(\log^3 n)$ dyadic intervals in
+$O(\log n)$ roots. Let $T_*$ denote the total time when the
+output is off $X$. Except with probability $O(n^{-3})$ all
+size tests pass and the available log width in bits is at least
+$\kappa T_*-O(\log^3 n)$.
+
+Conditional on a pair of moves containing a reset, its last reset
+leaves the output off $X$ with probability $1/2$, independently of
+the past. The indicator of being off $X$ starts at zero
+in each root, so $\mathbb E T_*=n+O(\log^3 n)$. The same coupling
+as on p.~\pageref{par:resets} gives bounded differences per interval.
+The target lies below
+$\kappa n$ by $\Omega(u\sqrt n)$ bits. Azuma's inequality thus
+bounds the failure probability by $O(e^{-\lambda u^2}+n^{-3})$.
+For sufficiently large $u$ the success probability $\alpha$
+is at least $1/3$. The counting and tiling step in
+\cite[Appendix~C]{thin} costs at most $(1+O(1/n))UV/\alpha$.
+For bounded $u$ the threshold upper bound of
+\cite[Theorem~1.3]{thin} suffices by cropping.
+\end{proof}
+
+\section{How often can batching save a factor near the transition?}\label{sec:tracking}
+
+\batchinghalfwidth*
+
+We bound the average reciprocal overhead of the best allowed batch.
+The two long sides may differ.
+
+\begin{lemma}[Average reciprocal cost]\label{lem:tracking}
+Fix $a,b>0$ with $a+b=2$, and set $\kappa=ab/2$.
+Let $s$ be positive and differentiable, with
+$-C\le t s'(t)/s(t)\le1/2-\epsilon$ for all large $t$,
+where $C,\epsilon>0$. For $N=2^j$ put
+\[
+ c_j=\kappa+s(j)/\sqrt j,\qquad T_j=\mm{N^a}{N^b}{N^{c_j}}.
+\]
+Uniformly for integer caps $B_*\ge1$,
+\[
+ \frac1M\sum_{M\le j<2M}\max_{1\le r\le B_*}\frac1{H_r(T_j)}
+       \lesssim \frac1{1+s(M)}+\sqrt{\frac{\log B_*}{M}} .
+\]
+\end{lemma}
+
+By \eR{eq:exponent}, for $N=2^j$ even with $j$ real,
+\[
+ \log_2\frac{\asymrank(T_j)}{N^2}
+ =\frac{j(c_j-\kappa)^2}{abc_j}+O(1)=\frac{s(j)^2}{abc_j}+O(1).
+\]
+On $[M,2M)$ the derivative bounds give $s(j)\asymp s(M)$ and
+$c_j\to\kappa$. Theorem~\ref{thm:construct} gives $H(T_j)\lesssim1+s(M)$.
+If $\log B_*=O(M/(1+s(M))^2)$, Markov's inequality in
+Lemma~\ref{lem:tracking} gives, for $0<u\le1$,
+\[
+ \#\{M\le j<2M:\ j\in\mathbb Z,\ \min_{1\le r\le B_*}H_r(T_j)
+                        \le u(1+s(M))\}=O(uM).
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:curves}]
+Take $a=b=1$ and $s(j)=j^{\alpha-1/2}$. Then
+$js'(j)/s(j)=\alpha-1/2$. The upper bound above gives the claim
+for one product, including $\Theta(N^2)$ by flattening when $\alpha\le1/2$.
+
+For $\alpha>1/2$ put $M=\log_2 X$ and take
+$B_*=2^{C(2M)^{2-2\alpha}}$ rounded down. This covers all allowed
+batches on the block and satisfies the cap since
+$M/(1+s(M))^2\asymp M^{2-2\alpha}$. As
+$\asymrank(T_j)\asymp N^{\omega(1,1,\beta)}$, the count above bounds
+the number of exceptional sizes in $[X,X^2)$. Sum over dyadic blocks
+in $j$ and let $u$ tend to zero to obtain density zero.
+\end{proof}
+
+The proof uses two kinds of runs. We first wait for the width to
+approach a target. We can then correct the ratio of the long sides
+at little cost because the third wire is cheap near the threshold.
+
+\paragraph{Two coordinates.}
+Use $g,p,z,\mathcal L,\Pi$ of Appendix~\ref{sec:comparison}
+(p.~\pageref{sec:transfer}) with the two long wires first.
+The $z_i$ stay bounded below and $z_3=1/2+O(1/K)$ for a parameter
+$K\to\infty$, so $p=(1,1,0)+O(1/K)$. For $a_0=(1,-1,0)$ write
+\begin{equation}\label{eq:width-coords}
+ y=(p\cdot y)g+\ell(y)\mathcal L a_0+\ell_w(y)\Pi e_3 .
+\end{equation}
+These coordinates are uniformly bounded as linear maps.
+Indeed $\mathcal L a_0$ has first two entries $(-2z_3,2z_3)$,
+whereas $\Pi e_3=e_3+O(1/K)$. Thus $\ell$ measures the imbalance
+of the long sides and $\ell_w(e_3)=1$.
+
+\paragraph{One run.}
+Use $r_*=2^{\lceil30\log_2 M\rceil}$ moves per halving and draw targets
+independently from $z'=z+\xi a_0$ for small $|\xi|$. At any halving
+boundary $1\le u\lesssim M$, \eR{eq:occupation} with $J=O(M^{-29})$
+gives $G=L(z',T)$ up to $O(M^{-14})$ in second moment norm.
+Since $\mathbb E T=uz'+O(1)$ and $L(a_0,a_0)=-4e_3$,
+\begin{equation}\label{eq:width-moments}
+ \mathbb E G=u(g+2\xi\mathcal L a_0-4\xi^2 e_3)+O(1),\qquad
+ \mathbb E|p\cdot G-u|\lesssim 1+(u\xi^2+\sqrt u\,|\xi|)/K .
+\end{equation}
+For the second bound use $p^t\mathcal L=\mathbf1^t$ and
+$p\cdot L(a_0,\cdot)=O(1/K)$ as a linear form, since it vanishes
+at $p=(1,1,0)$. The fluctuations of $G,T$ have the tails on
+p.~\pageref{par:resets}.
+
+\paragraph{Testing the width.}\phantomsection\label{par:density}
+For $\xi=0$, $u$ large, $1\le r\le\sqrt u$ and $|b|=O(\sqrt u)$,
+we claim that for sufficiently large $C$,
+\begin{equation}\label{eq:width-strip}
+ \Pr\bigl(|\ell_w(G)-b|\le r,\ |\ell(G)|\le C\sqrt u,\
+                  |p\cdot G-u|\le1\bigr)\asymp r/\sqrt u .
+\end{equation}
+Except with probability $O(M^{-10})$, $G=\mathcal L T+O(M^{-9})$.
+Thus the price test holds, and the two shape coordinates are an
+invertible linear image of $T-uz$ on the plane of sum zero, with
+bounded inverse.
+
+Condition on the numbers $n_i$ of pieces of each mark between resets,
+including the initial and final pieces. Given these counts, the
+$n=\sum n_i$ lengths are uniform on the simplex of sum $u$ by Poisson
+order statistics. Grouping by mark gives density
+\[
+ \frac{(n-1)!}{u^2}\prod_{i=1}^3\frac{(T_i/u)^{n_i-1}}{(n_i-1)!}
+\]
+in $T_1,T_2$ when all counts are positive. The counts are independent
+Poisson of means $uz_i$ plus the initial mark. Except with probability
+$e^{-\Omega(u)}$, all are $\asymp u$. Stirling's formula at the
+maximum $T_i/u=(n_i-1)/(n-3)$ bounds the density by $O(1/u)$.
+With constant probability all $n_i=uz_i+O(\sqrt u)$. Then throughout
+$|T-uz|=O(\sqrt u)$ the density is $\asymp1/u$, since its log is
+within $O(1)$ of its maximum by Taylor expansion. The two shape
+tests cut out a parallelogram of area $\asymp r\sqrt u$ in this
+region, even with both tolerances doubled or halved to cover the
+gain error. This proves \eR{eq:width-strip}.
+
+\begin{proof}[Proof of Lemma~\ref{lem:tracking}]
+The derivative bounds give $s(j)\asymp s(M)$ and $s(j)=O(j^{1/2-\epsilon})$
+on $[M,2M)$. Take $K=\sqrt M/s(M)$ and $D=\lfloor cM\rfloor$
+with $c>0$ sufficiently small. Assume $\sqrt D/K$ is large, as otherwise $H_r\ge1$ suffices.
+
+Write $T_j=T(x_j)$ with $x_j=j(a,b,c_j)\ln2$.
+Cover the block by windows of $\lceil K\sqrt D\rceil$ indices
+with at most twofold overlap. In a window beginning at $J$ take
+$v=x_J/J$ and take $p,g,z$ from Appendix~\ref{sec:comparison} (p.~\pageref{sec:transfer}).
+Use the coordinates $\ell,\ell_w$ of \eR{eq:width-coords}. We have
+$\ell(x_j)=0$ and, differentiating the real log sizes before rounding,
+\[
+ \frac{\ell_w(x'_j)}{\ln2}
+  =\left(\frac12+\frac{j s'(j)}{s(j)}\right)\frac{s(j)}{\sqrt j}
+       -\frac{s(J)}{\sqrt J}=-\Theta(1/K).
+\]
+Indeed $s(j)/\sqrt j$ decreases. Also $p\cdot x'_j\asymp1$.
+By Appendix~\ref{sec:divergence} we have
+$\rho_3=1-2z_3=(c_J-\kappa)/(c_J+\kappa)\asymp1/K$ while
+$\rho_1,\rho_2\asymp1$. Hence $A\asymp1/K$, $h_i=A/\rho_i\asymp1/K$
+for $i=1,2$ and $p_3=h_1+h_2\asymp1/K$.
+
+At each index choose a batch size $b_i\le B_*$ minimizing
+$H_{b_i}(T_i)$. Write $F_i=b_i e^{p\cdot x_i}/B(T_i^{\oplus b_i})$
+and let $\bar F$ be the mean in the window. For $e_3=(0,0,1)$
+and a sufficiently large constant $C_0$, put
+\[
+ q=x_J+C_0 Dg-te_3,\quad \sqrt D\le t\le2\sqrt D,\qquad
+ w_i=q-x_i,\quad \tau_i=p\cdot w_i .
+\]
+We have $2D\le\tau_i\lesssim D$, $|\ell_w(w_i)|\lesssim\sqrt D$ and
+$F_i\asymp1/H_{b_i}(T_i)$ by \eR{eq:tangent}, since $x_i-iv=O(\sqrt D)$.
+We may suppose $\bar F\ge1/D$. We show below how to realize
+\eR{eq:yield} with these $w_i$, $A_{\rm in}=\lceil e^{p\cdot q}\rceil$
+and a common matrix product $C$, with
+\begin{equation}\label{eq:track-return}
+ \frac1{A_{\rm in}}\sum_i n_i e^{\tau_i}F_i\gtrsim\bar F .
+\end{equation}
+
+The window has at most $D^2$ indices. Apply \eR{eq:packets} with
+$y$ a constant times $\bar F$. Here $\ln Q=O(1+\sqrt{\log B_*}/K)$
+since $K\gtrsim M^\epsilon$. A sufficiently large multiple of
+$K+\sqrt{\log B_*}$ meets \eR{eq:step}, giving
+$\bar F\lesssim(K+\sqrt{\log B_*})/\sqrt D$.
+Summing over the windows reduces the claim to \eR{eq:track-return},
+which we prove using only $0\le F_i\le1$ and $\bar F\ge1/D$.
+
+\paragraph{Choosing a stop.}
+Let $y$ be the accumulated log wire gains and $d$ the elapsed time,
+initially both zero. Each run starts a fresh polynomial.
+
+At scale $R$ we have a consecutive block of $\asymp K\sqrt R$
+indices. We maintain
+\[
+ 2R\le\min_i(\tau_i-d)\lesssim R,\qquad
+ |\ell_w(y-w_i)|+|\ell(y)|\lesssim\sqrt R,\qquad |p\cdot y-d|=O(1).
+\]
+This holds initially at $R=D$. When $R>64K^2$ set
+$n=\max(K^2,R/K)$ and divide the block into children of
+$\asymp K\sqrt n$ indices, with lengths differing by at most one.
+There are $\asymp Q=\sqrt{R/n}$ children.
+Use one run with $\xi=0$. For each child take the index $i$
+of least $\tau_i$ and test at time $\tau_i-d-3n$ from entry,
+rounding to the nearest multiple of $\ln2$. These durations $u$ are
+$\asymp R$. Require
+\[
+ |\ell_w(y+G-w_i)|\le\sqrt n,\qquad |\ell(G)|\le C_3\sqrt R,\qquad
+ |p\cdot G-u|\le1 .
+\]
+The strip estimate \eR{eq:width-strip} gives probability
+$\asymp1/Q$ for each hit since $\sqrt n\ge K\gtrsim M^\epsilon$.
+
+Tests $r$ children apart are $\asymp rK\sqrt n$ time apart and their
+centers differ by $\gtrsim r\sqrt n$ in $\ell_w$. After a hit, another
+there requires displacement $\Omega(r\sqrt n)$ for large $r$.
+Starting at the earlier output, Azuma therefore bounds its conditional
+probability by $O(\exp(-c_1 r\sqrt n/K))=O(e^{-c_1 r})$.
+
+Keep only a residue class of children modulo a large constant,
+maximizing the sum of their mean weights $F_i$. For each retained
+child subtract the joint probabilities with all earlier retained
+hits. Summability leaves first-hit probability $\gtrsim1/Q$.
+Thus the expected mean weight of the selected child, counting
+failure as zero, is at least a constant times the parent mean.
+
+At a hit start a new run of duration $h=n\ln2$ up to rounding,
+now denoting the updated gains by $y$. Use
+$\xi=-\ell(y)/(2h)$. We have $h\xi^2=O(R/n)=O(K)$ and
+$|\xi|=O(1/\sqrt K)$. This cancels $\ell(y)$ in expectation up to
+$O(1)$ and moves $\ell_w$ only by $O(K)$ in expectation.
+By \eR{eq:width-moments}, with probability bounded below
+both errors are $O(\sqrt n)$ and the price error is bounded.
+This gives the entrance conditions for the child, since all its
+targets differ by $O(\sqrt n)$ in $\ell_w$ and the least remaining
+time is $(3-\ln2)n+o(n)$. The number of levels is bounded in
+terms of $\epsilon$, since each step divides $R$ by $K$ or reaches
+$K^2$. Thus all tolerances may depend on the level.
+
+At $K^2\le R\le64K^2$ choose the index of largest weight in the
+block. The remaining vector $w_i-y$ equals $h g+O(K)$ with
+$h=\tau_i-d\asymp K^2$ and $p\cdot(w_i-y)=h+O(1)$.
+Its width log differs from the threshold for its own long sides
+by $O(K)$. By \eR{eq:tangent} its log asymptotic rank is $h+O(1)$.
+The two long logs are comparable to $h$. By \eR{eq:exponent} the log
+asymptotic rank exceeds their sum by $O(K^2/h)=O(1)$, so
+\phantomsection\label{proof:width-complete}Theorem~\ref{thm:construct} completes the product for $O(e^h)$ labels.
+Backward induction gives expected terminal weight $\gtrsim\bar F$.
+
+\paragraph{Implementing the runs.}
+There are $O_\epsilon(1)$ runs of $O(D)$ intervals. For each run
+of at most $k$ intervals take $S=2^k r_*$, adding the decrements
+backwards from nearly equal lengths summing to $r_*+1$.
+Sample a fresh target list at each run entrance. Except with
+probability exponentially small in $r_*$, every leg receives a
+positive fraction of the moves in every interval. Thus the input
+lengths are comparable to $Se^{-u}$ at all tests. Discard failures.
+
+Round gains as in Lemma~\ref{lem:realize}. The cumulative error is
+$O(M^{-19})$, so the hit estimates still hold by using half the
+strip radius and price tolerance for the probability lower bound.
+Pool by the rounded gains, output leg, time, run entrance and
+chosen child. There are polynomially many states since the depth
+is bounded. Each path uses each sampled list at most once. Fix
+the lists by averaging, retaining expected terminal weight
+$\gtrsim\bar F$ since $\bar F\ge1/D$.
+
+In \eR{eq:completion} take $u=d$ and $L_*=O(e^h)$ at a terminal
+state. Since $\tau_i=d+h=O(D)$, its weight is at least a constant
+times $F_i$. As $p\cdot q=\Omega(M)$, taking $c$ small in
+$D=\lfloor cM\rfloor$ makes the total rounding loss exponentially
+small. This proves \eR{eq:track-return}.
+\end{proof}
+
+\end{document}

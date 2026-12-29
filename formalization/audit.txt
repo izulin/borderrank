@@ -1,0 +1,58 @@
+Lean (version 4.35.0-rc2, x86_64-unknown-linux-gnu, commit 11acb17ec6b07a8f9e9173e6845197929540936b, Release)
+
+2f772c66156fb3099f29c34a73f758e43c0b237f14e99a0a38f742b9dd8b7499  ../main.pdf
+84337b34acc8b46133051c16488390c76b90f5dbe079567b75697367cbb68c65  ../main.tex
+
+The hashes above identify the manuscript with the Pathway byline.
+The abstract, main text, bibliography and appendices match the reviewed source.
+SHA-256 of the original reviewed TeX source: 4b746e79a7f4edf6980099f939389e47aa20b914038891ea4927386ab0081a8c
+
+Axiom audit passed for 103065 declarations in 2570 modules.
+'BorderRank.OAI.all_fields' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Tensor.concise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Circuit.Computes.rank_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.asymptotic_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.square_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.multiplications' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.contacts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.available' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.batches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.batch_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.compression' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.conversion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.trade' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.all_batches' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.all_rectangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.typical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.widths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.transition_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.transition_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.small_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.gap_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.large_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.curves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.quarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.threshold_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.threshold_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.asymptotic_le_border' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.border_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.widths_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Clean build passed for 588 v2 modules, 1470 thin modules and 511 OpenAI modules.
+
+All 2,569 proof modules imported by V2
+replaying V2 with --fresh
+Kernel replay passed
+
+Final V2 module with the three additional corollaries
+replaying V2
+Final V2 kernel replay passed.
+
+The local Lake audit matched the clean build for all 103,065 declarations.

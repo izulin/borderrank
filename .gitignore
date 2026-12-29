@@ -1,0 +1,18 @@
+# TeX build products. The manuscript PDF is tracked.
+/*.aux
+/*.bbl
+/*.bcf
+/*.blg
+/*.fdb_latexmk
+/*.fls
+/*.log
+/*.out
+/*.run.xml
+/*.synctex*
+/*.toc
+/*.xdv
+
+# Local development files
+__pycache__/
+*.pyc
+.DS_Store
