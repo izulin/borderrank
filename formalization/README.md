@@ -2,16 +2,27 @@
 
 [Paper](../main.pdf) · [Theorem statements](BorderRank/Manuscript.lean) · [Proof map](PROOF-MAP.md) · [Audit results](audit.txt)
 
-The [separation theorem](BorderRank/SeparationRate.lean) compares the
-geometric border rank of one square directly with the limit of the roots
-of its ordinary ranks. Over every field, for all sufficiently large `N`,
-it places the border rank between `N^ω (ln N)^c` and
-`C N^ω √(ln N)`, with absolute `c > 1/11550`. The [circuit corollary](BorderRank/SeparationRate.lean#L159)
-gives a lower bound of `N^ω (ln N)^c / 2` multiplications for a
-division-free circuit producing all entries as formal polynomials.
-For each positive integer `N`, [border_limit](V2.lean#L614) proves that
-the roots of the border ranks of the powers converge to the same
-`N^ω` as the roots of the ordinary ranks.
+[Theorem 1.1](V2.lean#L873) combines all three bounds on the
+[rank separation](V2.lean#L805) `β_N = B(S_N)/N^ω`. The logarithms in
+this statement are base two, as in the paper. The constants are chosen
+before the field.
+
+* [Upper bound and every-size lower bound](V2.lean#L829). For every
+  sufficiently large `N`, `(log₂ N)^c ≤ β_N ≤ C √(log₂ N)` with `c > 1/11550`.
+* [Sharpness in intervals](V2.lean#L782). For every real `n ≥ 16`, one
+  `N = 2^j` in `[n, 2^((log₂ n)^2)]` satisfies
+  `β^(r)(S_N) ≥ c₀ √(log₂ N / (1 + log₂ r))` for every positive integer `r`.
+  The [one-product case](V2.lean#L814) takes `r = 1`.
+
+For each positive integer `N`, [square_limit](BorderRank/SeparationRate.lean#L29)
+and [border_limit](V2.lean#L614) identify `N^ω` as the common limit of the
+roots of the ordinary ranks and geometric border ranks of the powers.
+
+[Symbolic circuits](V2.lean#L862) require at least `N^ω (log₂ N)^c / 2`
+multiplication gates at every sufficiently large size. Over an
+[infinite field](V2.lean#L926), correctness on all inputs suffices.
+[no_uniform_circuit_bound](V2.lean#L935) shows that for each fixed `D`
+the number of multiplication gates exceeds `D N^ω` at all large sizes.
 
 ## Proof map
 
@@ -22,8 +33,9 @@ theorems to their Lean statements. Import [V2](V2.lean) and open
 
 | To follow the proof of | Start with | Then see |
 | --- | --- | --- |
-| The lower bound at every size | [Compression](BorderRank/Manuscript.lean#L82) and [conversion](BorderRank/Manuscript.lean#L94) | [All batch sizes](BorderRank/Manuscript.lean#L51) and [the circuit consequence](BorderRank/SeparationRate.lean#L159) |
-| Sharpness at many sizes | [Sharing scalar products](BorderRank/TripodPacking.lean#L50) and [comparing sizes](BorderRank/AvailableTensor.lean#L92) | [Square products](BorderRank/Manuscript.lean#L27) and [fixed rectangular shapes](BorderRank/Manuscript.lean#L135) |
+| The lower bound at every size | [Compression](BorderRank/Manuscript.lean#L82) and [conversion](BorderRank/Manuscript.lean#L94) | [All batch sizes](BorderRank/Manuscript.lean#L51) and [the circuit consequence](V2.lean#L862) |
+| Sharpness in intervals | [Sharing scalar products](BorderRank/TripodPacking.lean#L50) and [comparing sizes](BorderRank/AvailableTensor.lean#L92) | [Harmonic averaging](V2.lean#L705) and [square intervals](V2.lean#L782) |
+| Frequency estimates in Appendix C | [The same reciprocal bound](V2.lean#L637) | [Both 9/10 proportions](V2.lean#L659) and [exceptional sizes](BorderRank/Manuscript.lean#L27) |
 | The upper bound | [Splitting polynomial blocks](BorderRank/SteeringRelease.lean#L92) and [controlling shape error](BorderRank/SteeringMartingaleShapeSuccess.lean#L99) | [One rectangular product](BorderRank/AvailableUnsorted.lean#L90) and [the square case](BorderRank/SeparationRate.lean#L44) |
 
 The [appendix guide](PROOF-MAP.md#how-the-proof-follows-the-appendices)
@@ -65,7 +77,7 @@ project and re-elaborate the public theorem statements.
 
 ```sh
 ./verify.sh --keep .lake/checked
-LEAN_PATH="$PWD/.lake/checked" lake env lean BorderRank/Manuscript.lean
+LEAN_PATH="$PWD/.lake/checked" lake env lean V2.lean
 ```
 
 By default the verifier starts with an empty temporary directory. It follows the
@@ -75,11 +87,13 @@ from source, and checks that [V2.lean](V2.lean) reaches every file under
 collects transitive axioms for each declaration in the three libraries
 and accepts only `propext`, `Classical.choice` and `Quot.sound`.
 It also prints the dependencies of each main theorem separately.
-The hashes in the [audit record](audit.txt) identify the PDF and TeX
-source at [commit `dbb7d6f`](https://github.com/izulin/borderrank/tree/dbb7d6f19e8d476a3eda5f3e4382743e7969be70).
-The current manuscript revises the abstract and adds the Lean
-formalization section. The theorem statements, proofs and Lean sources
-are unchanged.
+
+The [audit record](audit.txt) includes the current manuscript and Lean
+entry-point hashes. The latest check recompiled all 13 edited Lean files,
+using the previous build for unchanged dependencies. It audited 103,084
+declarations in 2,570 modules and replayed `V2` and its imports in an empty
+kernel environment. The record also preserves the earlier clean build.
+Run `./verify.sh --kernel` to rebuild everything from source.
 
 ## Read the formal statements
 

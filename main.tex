@@ -6,10 +6,10 @@
 \usepackage{thm-restate}
 \usepackage{tikz}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
-\newcommand{\paperauthor}{Pathway}
+\newcommand{\paperauthors}{Adrian Kosowski and Przemys\l{}aw Uzna\'nski}
 \hypersetup{linktoc=all,bookmarksdepth=2,
-  pdfauthor={\paperauthor},
-  pdftitle={Arithmetic Tensor Geometry at Finite Size: Stronger Lower Bounds for Matrix Multiplication}}
+  pdfauthor={\paperauthors},
+  pdftitle={Arithmetic Tensor Geometry at Finite Size: Stronger Lower Bounds for Matrix Multiplication via Border Rank}}
 \setcounter{tocdepth}{2}
 \DeclareRobustCommand{\eR}[1]{\hyperref[#1]{\textup{(\ref*{#1})}}}
 \newtheorem{theorem}{Theorem}[section]
@@ -20,273 +20,188 @@
 \renewenvironment{abstract}{\small\noindent\textbf{\abstractname.}\enspace}{\par}
 \raggedbottom
 \begin{document}
-\pdfbookmark[1]{Arithmetic Tensor Geometry at Finite Size: Stronger Lower Bounds for Matrix Multiplication}{start}
+\pdfbookmark[1]{Arithmetic Tensor Geometry at Finite Size: Stronger Lower Bounds for Matrix Multiplication via Border Rank}{start}
 
 {\centering
 {\Large Arithmetic Tensor Geometry at Finite Size:\par}
-{\large Stronger Lower Bounds for Matrix Multiplication\par}
+{\large Stronger Lower Bounds for Matrix Multiplication via Border Rank\par}
+\medskip
+{\large \paperauthors\par}
+{\small Pathway\par}
 \smallskip
-\vspace{6pt}
-{\paperauthor\par}
-\vspace{6pt}
 {\small\itshape 26 December 2026\par}
 }\smallskip
 
 \begin{abstract}
-For square matrix multiplication with exponent $\omega$, we prove
-a polylogarithmic separation between geometric border rank $B$ and
-asymptotic rank $N^\omega$. Over every field, for absolute constants
-$c,C>0$,
-\[
- N^\omega(\log N)^c\le B(\mm NNN)\le C N^\omega\sqrt{\log N}
- \qquad\text{for all sufficiently large }N.
-\]
-Thus no family of division-free arithmetic circuits computes the formal
-product with $O(N^\omega)$ multiplication gates. The upper bound improves
-the previous factor $2^{O((\log\log N)^2)}$. For infinitely many powers
-of two $N$, we prove the matching lower bound
-$B(\mm NNN)\ge c_0 N^\omega\sqrt{\log N}$ for an absolute $c_0>0$.
-This rules out a uniform $o(N^\omega\sqrt{\log N})$ bound even with
-a different formula at each size.
+We prove a polylogarithmic separation between geometric border rank
+and asymptotic rank for square matrix multiplication. For $N\times N$
+matrices, we write the border rank as $N^\omega\beta_N$, where $N^\omega$ is
+the asymptotic rank and $\beta_N\ge1$ is the \emph{rank separation}. Over every field, we prove
+$\beta_N\le C\sqrt{\log N}$ for all sufficiently large $N$,
+improving the previous estimate $\beta_N=2^{O(\log^2\log N)}$.
+Our bound is tight up to constants, since we show that for every sufficiently
+large $n$ there is an $N\in[n,2^{\log^2 n}]$ with
+$\beta_N\ge c_0\sqrt{\log N}$.
+Moreover, we prove $\beta_N\ge\log^c N$ for every sufficiently large $N$.
+The constants $c,c_0,C>0$ are absolute.
+This rules out the existence of division-free circuits with $O(N^\omega)$
+multiplication gates for multiplying two square matrices symbolically
+(and so, in particular, over any infinite field).
 
-For $N\times K$ by $K\times N$ products with $K=\sqrt N$,
-only a constant factor separates the two ranks.
-At $K=N^\beta=\sqrt N\,2^{(\log_2 N)^{3/4}}$, for example,
-$B(\mm NKN)=O(N^{\omega(1,1,\beta)}(\log N)^{1/4})$.
-Even if we batch $1\le r\le 2^{\sqrt{\log_2 N}}$ independent products
-with $r$ chosen separately at each size, a smaller order per product
-is possible only on a density-zero set of integer values of $\log_2 N$.
+We also consider the rank separation $\beta_{N,K,N}$ for an
+$N\times K$ by $K\times N$ rectangular matrix product. We prove a sharp
+transition above $K=\sqrt N$. At $K=\sqrt N$, $\beta_{N,K,N}$ is bounded
+by a constant, whereas at $K=\sqrt N\,2^{\log^{3/4} N}$ it grows without
+bound: for such $K$, $\beta_{N,K,N}=O(\log^{1/4} N)$, and this
+bound is tight almost everywhere (in the sense that
+$\beta_{N,K,N}=o(\log^{1/4} N)$ can hold only along a density-zero set
+of integer values of $\log N$).
 
-We prove the lower bounds by extending arithmetic tensor geometry
-to finite conversions between direct sums of tensors.
+The proofs of our lower bounds rely on a theorem governing conversions
+between direct sums of tensors. This theorem provides a cornerstone for
+understanding arithmetic tensor geometry at finite tensor size.
 \end{abstract}
 
-\section{Introduction and main results}\label{sec:results}
+\section{The cost beyond the exponent}\label{sec:results}
 
-The usual algorithm for two $N\times N$ matrices takes $N^3$
-multiplications, $N$ per output entry. Strassen \cite{strassen} used seven
-instead of eight for a $2\times2$ product. Recursing on blocks gives
-$O(N^{\log_2 7})$ field operations.
+Both $N^{9/4}$ and $N^{9/4}\sqrt{\log N}$ have exponent $9/4$.
+Can a division-free arithmetic circuit multiply two $N\times N$ matrices
+symbolically in $O(N^{9/4})$ operations?
 
-How far can the exponent fall? Let $\omega$ be the infimum of $s$
-for which $O(N^s)$ field operations suffice. OpenAI's upper bound
-$\omega\le9/4$ over $\mathbb C$ \cite{upper} extends to every field
-\cite{lu,avz}. The matching lower bound \cite{mm} gives $\omega=9/4$.
-The rectangular upper bounds \cite{rect,avz} also match the lower
-bound \cite{vw} for every fixed shape (Section~\ref{sec:matrix}).
+The matrix multiplication exponent $\omega$ is the infimum of $s$ for
+which $O(N^s)$ field operations suffice. Strassen \cite{strassen} used
+seven products to multiply two $2\times2$ matrices. Recursing on blocks
+gave $\omega\le\log 7$.\footnote{Logarithms are base two unless
+otherwise stated. We write $\ln$ for the natural logarithm.}
+OpenAI's upper bound $\omega\le9/4$ over
+$\mathbb C$ \cite{upper} extends to every field \cite{lu,avz}.
+The matching lower bound \cite{mm} gives $\omega=9/4$. Both costs in
+the opening sentence are consistent with this value of the exponent.
 
-Yet $N^{9/4}$ and $N^{9/4}\log N$ have the same exponent.
-Can division-free arithmetic circuits multiply in $O(N^{9/4})$
-operations, or is a growing factor unavoidable?
-
-Each of Strassen's seven multiplications pairs a linear form in the
-entries of $X$ with one in the entries of $Y$. Linear combinations
-of the seven products give all four entries of $XY$. For general $N$,
-the minimum number of products in such a formula is the \emph{rank}
-$\mathrm R(S_N)$. The tensor $S_N$ records each entry $(XY)_{ik}$
-as the coefficient of $Z_{ki}$ in
+Each of Strassen's seven products multiplies a linear form in $X$ by
+one in $Y$. Linear combinations of the products give all entries of $XY$.
+The minimum number of products in such a formula is the \emph{rank}
+$\mathrm R(S_N)$ of the matrix multiplication tensor
 \[
  S_N=\mm NNN,\qquad S_N(X,Y,Z)=\sum_{i,j,k=1}^N X_{ij}Y_{jk}Z_{ki}.
 \]
+Indeed, the coefficient of $Z_{ki}$ is $(XY)_{ik}$.
 
-\paragraph{Why allow limits?}
-Suppose $q$ products give $XY+tE(t)$, with $E(t)$ polynomial in $t$.
-Negative powers of $t$ in individual terms may cancel only in the
-sum, so we cannot simply set $t=0$. But if the output has degree $d$,
-then $m$ levels of recursion with the same $t$ give degree at most $md$.
-Interpolating at $md+1$ distinct nonzero points over the algebraic
-closure recovers the exact product of side $N^m$ using at most
-$(md+1)q^m$ products of linear forms.
+\paragraph{Why border rank?}
+Suppose $q$ products give $XY+tE(t)$, a polynomial of degree $d$ in $t$.
+Individual terms can have poles at zero. Recursing $m$ times with
+the same $t$ gives degree at most $md$, so interpolation at $md+1$
+distinct nonzero points over the algebraic closure recovers the exact
+product of side $N^m$ with at most $(md+1)q^m$ products of linear forms.
+Taking $m$th roots removes the cost of interpolation.
 
-The \emph{geometric border rank} $B(S_N)$ counts products when we
-allow such limits. Over the algebraic closure it is the least $q$ for
-which $S_N$ lies in the Zariski closure of tensors of rank at most $q$.
-Taking $m$th roots removes the interpolation factor. Both ranks have
-the same growth rate, the \emph{asymptotic rank} \cite[Corollary~1.2]{mm},
+The \emph{geometric border rank} $B(T)$ is the least $q$ for which $T$
+lies in the Zariski closure of tensors of rank at most $q$ over the
+algebraic closure. Allowing limits preserves the exponential growth
+rate under tensor powers, the \emph{asymptotic rank} \cite[Corollary~1.2]{mm}.
+For squares,
 \[
-  \asymrank(S_N)=\lim_{m\to\infty}\mathrm R(S_{N^m})^{1/m}
-       =N^\omega\le B(S_N)\le\mathrm R(S_N).
+ \asymrank(S_N)=\lim_{m\to\infty}\mathrm R(S_{N^m})^{1/m}
+      =N^\omega\le B(S_N)\le\mathrm R(S_N).
 \]
-We prove that even $B(S_N)$ exceeds $N^\omega$ by a growing factor.
-We also bound the cost of computing $r$ independent matrix products
-together. Their tensor is the direct sum $S_N^{\oplus r}$.
+The \emph{rank separation} $\beta(T)=B(T)/\asymrank(T)$ measures the
+extra cost at finite size. For squares we write $B(S_N)=N^\omega\beta_N$,
+where $\beta_N=\beta(S_N)\ge1$. The previous estimate was
+$\beta_N=2^{O(\log^2\log N)}$ \cite[Theorem~1.4]{thin}.
 
-\begin{theorem}[Separation from asymptotic rank]\label{thm:square}
-Over every field, for absolute constants $c>\frac{1}{11\,550}$ and $C$,
-\[
-       N^\omega(\log N)^c\le B(\mm NNN)\le C N^\omega\sqrt{\log N}
-                     \qquad\text{for all sufficiently large }N .
-\]
-Fix a field and write $N=2^j$. Then $B(S_N)=N^\omega(\log N)^{1/2+o(1)}$
-outside an exceptional set containing only $O(m/\ln m)$ of the first
-$m$ positive integers $j$.
-
-For every sufficiently large $K$, at least $9/10$ of the integers
-$1\le k\le K$ have the following property. For at least $9/10$ of
-the integers $1\le j\le 2^k$, the upper bound is sharp up to
-constants and $B(S_N^{\oplus r})\gtrsim rN^\omega\sqrt{\log N/(1+\log r)}$
-holds simultaneously for all $r\ge1$.
+\begin{theorem}[Rank separation for squares]\label{thm:square}
+Over every field, $\beta_N\le C\sqrt{\log N}$ for all sufficiently large $N$.
+This is tight up to constants. For every sufficiently large $n$ there is
+an $N\in[n,2^{\log^2 n}]$ with $\beta_N\ge c_0\sqrt{\log N}$.
+Moreover, $\beta_N\ge\log^c N$ for every sufficiently large $N$.
+The constants $c,c_0,C>0$ are absolute.
 \end{theorem}
 
-Does $B(S_N)\ge N^\omega(\log N)^{1/2-o(1)}$ hold for every sufficiently large integer $N$?
+The interval bound rules out a uniform $o(\sqrt{\log N})$ separation
+even with a different formula at each size. Why do we need the last
+bound as well? Cropping a product of side $N$ to side $M<N$ gives
+only $\beta_N\ge(M/N)^\omega\beta_M$. The factor $(M/N)^\omega$ can
+erase the entire gain over the asymptotic rank.
 
-\paragraph{Consequences for algorithms.}
-Computing $XY$ requires $\Omega(N^\omega(\log N)^c)$ multiplications
-even if a division-free circuit freely mixes entries of $X$ and $Y$.
-We require each output to equal the corresponding entry of $XY$ as
-a polynomial in the inputs.
-
-Rank counts products of a linear form in $X$ and a linear form in $Y$.
-A circuit can multiply any two earlier results. Why does the rank
-bound still apply? Every output term contains one entry of each matrix.
-If both come from the same input of a multiplication gate, the other
-input contributes only a constant, rescaling a sum already available.
-All terms with $X$ from the left and $Y$ from the right add up to
-one product of linear forms. Reversing the roles gives at most one
-more. Addition and subtraction only take linear combinations.
-Thus $s$ multiplication gates supply at most $2s$ such products
-for all outputs together, so
+\paragraph{Consequences for circuits.}
+To see why the answer to our opening question is no,
+track the part of each gate of degree one in $X$ and one in $Y$. At a multiplication gate, the constant terms of the
+inputs rescale the bilinear parts already computed. The only new terms
+pair the $X$-linear part of one input with the $Y$-linear part of the
+other, in either order. Additions and subtractions preserve the span.
+Thus $s$ multiplication gates give at most $2s$ products of linear
+forms spanning all outputs. In particular,
 \[
-          2s\ge\mathrm R(S_N)\ge B(S_N)\ge N^\omega(\log N)^c .
+        2s\ge\mathrm R(S_N)\ge B(S_N)=N^\omega\beta_N .
 \]
-The argument leaves open nonalgebraic algorithms and circuits required
-to agree with $XY$ only as functions over a finite field. The border-rank
-upper bound counts terms in a degeneration. Recovering the exact product
-may require more operations.
+The interval bound alone rules out $s=O(N^\omega)$. The last bound
+in Theorem~\ref{thm:square} gives $2s\ge N^\omega\log^c N$ at
+\emph{every} sufficiently large size.
+Over an infinite field, agreement on all inputs implies polynomial
+identity. Over a finite field the argument requires symbolic correctness.
+It leaves nonalgebraic algorithms open. The upper bound on $B(S_N)$
+alone gives no comparable bound on the cost of recovering the exact product.
 
-\paragraph{Why compare direct sums?}
-Each matrix index in $X_{ij}Y_{jk}Z_{ki}$ occurs twice. The index of
-a scalar multiplication occurs in all three factors. Arithmetic
-tensor geometry prices each pattern of sharing. A direct comparison
-gives only $N^\omega$. We permute bits of the scalar index independently
-in the three factors. Matching permutations preserve the product.
-Controlling mismatches costs a constant factor at each of
-$\Theta(\log\log N)$ scales, giving a power of $\log N$.
+Both lower bounds come from a finite version of a question in
+arithmetic tensor geometry. How many copies of one tensor do we need
+to produce a given number of copies of another? A single conversion
+gives the bound at every size (Section~\ref{sec:geometry}). Comparing
+sizes gives the matching square-root bound (Section~\ref{sec:squareroot}).
+For rectangular products we trace the onset of separation as the middle
+dimension grows past $\sqrt N$ (Section~\ref{sec:matrix}).
 
-The same argument applies when a formula mixes $r$ independent
-pairs of matrices and returns all $r$ products. For absolute constants
-$\lambda>0$, $c'>\frac{1}{11\,550}$ and all $N,r\ge1$ we prove
-\begin{equation}\label{eq:batch-lower}
- B(S_N^{\oplus r})
-    \ \ge\ rN^\omega\left(1+\lambda\frac{\log N}{1+\log r}\right)^{c'} .
-\end{equation}
-For $N>1$, Strassen's speedup theorem \cite[Corollary~27]{alman-li}
-already gives $B(S_N^{\oplus r})>rN^\omega$ since $rN^\omega>rN^2$.
-By \eR{eq:batch-lower}, keeping the cost per product within a constant
-factor of $N^\omega$ requires $r=N^{\Omega(1)}$. A factor tending to
-one requires $r$ to grow faster than every fixed power of $N$.
-For $r=1$ we absorb the constant by taking $c<c'$ in Theorem~\ref{thm:square}.
+\section{Arithmetic tensor geometry at finite size}\label{sec:geometry}\label{sec:conversion}
 
-\paragraph{Where the square root comes from.}
-To improve the previous bound $N^\omega 2^{O((\log\log N)^2)}$
-\cite[Theorem~1.4]{thin}, we split a polynomial product repeatedly.
-The three matrix dimensions grow at random rates. We adjust the
-split proportions to correct two independent errors in their ratios.
-With $s$ units of log size left, we charge for the remaining error
-by a quadratic function. Including its change, a step of duration $h$
-costs $h/(2s)$ in expected log price to first order. Summing gives
-$\tfrac12\ln\ln N+O(1)$, hence the factor $\sqrt{\log N}$.
-
-Two factors see which branch a split takes. For the third, we record
-the choice in an auxiliary bivariate polynomial using the slope of a
-monomial's exponent vector. We reuse the polynomial and trade spare
-copies for extra length in the main polynomial, keeping the total
-communication cost bounded (Appendices~\ref{sec:selector} and~\ref{sec:live}).
-
-\paragraph{Is the logarithmic exponent $1/2$ necessary at every size?}
-Cheap batches of smaller products would suffice.
-Strassen's formula \cite{strassen} uses seven half-size products.
-In general, grouping the $B(S_M)$ terms of an outer formula in
-batches of $r$ and padding the last gives
-\cite{schonhage} \cite[Lemma~5.5]{alman-yu}
-\begin{equation}\label{eq:batch}
- B(S_{MN})\le
- \left\lceil\frac{B(S_M)}r\right\rceil B(S_N^{\oplus r}).
-\end{equation}
-Conversely, a saving on one large square forces up the average cost
-of smaller batches (Theorem~\ref{thm:trade}). At size $2^j$ take the
-least overhead per product among batches of at most $P_j$ copies,
+A border-rank formula converts a direct sum of scalar products into a tensor.
+Write $S\unrhd T$ if $T$ lies in the Zariski closure of images of $S$
+under linear maps on its three spaces, called legs. We work over the
+algebraic closure and take tensors in ratios to be nonzero. The tensor
+$U_a=\sum_{i=1}^a e_i\otimes e_i\otimes e_i$ represents $a$ independent
+scalar products. Thus
 \[
- P_j=2^{\omega j},\qquad
- b_j=\min_{1\le r\le P_j}\frac{B(S_{2^j}^{\oplus r})}{rP_j}.
-\]
-Weights $1/j$ give each interval $[k,2k)$ comparable weight in
-the geometric mean of the $b_j$.
-
-\begin{restatable}[One square and the cost of batches]{theorem}{batchmean}\label{thm:mean}
-Over every field, as $m\to\infty$,
-\[
- G_m=\left(\prod_{j=1}^m b_j^{1/j}\right)^{1/Z_m}
- \ge \sqrt2-o(1),\qquad Z_m=\sum_{j=1}^m\frac1j.
-\]
-\begin{enumerate}\renewcommand\labelenumi{(\roman{enumi})}
-\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
-\item For fixed $\delta>0$, if $B(S_{2^m})\le P_m m^{1/2-\delta}$ then
-$G_m\gtrsim_\delta m^{\delta^2}$.
-\item If $G_m=m^{o(1)}$, then
-$B(\mm NNN)=N^\omega(\log N)^{1/2+o(1)}$ for all large $N$.
-\end{enumerate}
-\end{restatable}
-
-Thus $b_j\le C+o(1)$ requires $C\ge\sqrt2$. Whether $G_m=m^{o(1)}$
-is open. Even growth as a power of $\log m$ would settle the exponent.
-
-\section{Arithmetic tensor geometry at finite size}\label{sec:geometry}
-
-How much of the cost of a direct sum comes from the index shared by
-all three factors? We work over an algebraic closure and take tensors
-in ratios to be nonzero. We use $\ln$ for natural logs and $\log$
-when the base is immaterial. Write $S\unrhd T$ if $T$ lies in the
-Zariski closure of the images of $S$ under linear maps on its three
-spaces (legs). The tensor
-$U_r=\sum_{s=1}^r e_s\otimes e_s\otimes e_s$ encodes the copy index, so
-\[
- T^{\oplus r}=U_r\otimes T,\qquad B(T)=\min\{a:U_a\unrhd T\}.
+ T^{\oplus a}=U_a\otimes T,\qquad B(T)=\min\{a:U_a\unrhd T\}.
 \]
 
-A spectral point $f$ assigns a nonnegative \emph{price} to each tensor.
-It takes $U_1$ to one, adds on direct sums, multiplies on tensor products
-and cannot increase under linear maps on the legs. Identifying legs gives
-$f(S+T)\le f(S)+f(T)$. The sets $\{T:f(T)\le L\}$ are Zariski closed in each format
-\cite[Corollary~2.4]{chnvz} \cite[Lemma~3.11]{zhou}.
-Thus $S\unrhd T$ implies $f(S)\ge f(T)$, and some image of $S$ meets
-any strict lower bound on $f(T)$.
+A spectral point $f$ assigns each tensor a nonnegative \emph{price}.
+It takes $U_1$ to one, adds on direct sums, multiplies on tensor
+products and cannot increase under linear maps on the legs. Identifying
+legs gives $f(S+T)\le f(S)+f(T)$. Its sublevel sets are Zariski closed
+in each format \cite[Corollary~2.4]{chnvz} \cite[Lemma~3.11]{zhou},
+so $S\unrhd T$ implies $f(S)\ge f(T)$. Any strict lower bound on
+$f(T)$ also holds for some image of $S$. Applying $f$ to a rank
+decomposition of $T^{\otimes m}$ and taking $m$th roots gives
+$f(T)\le\asymrank(T)$. Even the best direct comparison of $U_a$ with
+$S_N$ can therefore give only $a\ge N^\omega$.
 
-Applying $f$ to a rank decomposition of $T^{\otimes m}$ gives
-$f(T)\le\lim_{m\to\infty}\mathrm R(T^{\otimes m})^{1/m}=\asymrank(T)$.
-For $U_a\unrhd S_N^{\oplus r}$, the comparison $a\ge r f(S_N)$
-stops at $rN^\omega$. To go further we apply $f$ to intermediate
-tensors obtained by permuting the copy index.
-
-\paragraph{The cost of a shared bit.}
-Bryant and Tupper \cite[Theorem~5]{bt} compare a bit shared by two legs
-with one shared by all three. The latter has log price $\log_2 f(U_2)=1$.
-For a pair the log price is the distance between the two sites.
-
-Following OpenAI \cite{atg,eg}, place the legs at the tips of the contact
-tripod of Vassilevska Williams \cite[Lemma~3]{vw}. Normalize its arms
-$h_i>0$ by $\sum_i h_i=1+A$, where $A=(\sum_i1/h_i)^{-1}$.
-A \emph{wire} of size $q$ between sites at distance $d$ is a shared
-index of price $q^d$. Since local maps are free, sending the indices
-of $Y$ from the center gives
+\paragraph{Which legs share an index?}
+Both $U_{N^2}$ and $S_N$ have three legs of dimension $N^2$.
+In $U_{N^2}$ one index occurs on all three legs. In $X_{ij}Y_{jk}Z_{ki}$
+each index occurs on just two. In the symmetric geometry \cite{atg,eg},
+a bit shared by two legs has log price
+$3/4$ and a bit shared by all three has log price one \cite[Theorem~5]{bt}.
+This gives
 \[
- f(Y)\le M_h(Y)=\prod_i D_i^{h_i},
- \qquad \Delta(Y)=1+\ln\frac{M_h(Y)}{f(Y)} ,
+ f(U_{N^2})=N^2,\qquad f(S_N)=(N^{3/4})^3=N^{9/4}.
 \]
-where $D_i$ are leg dimensions, which we may take to be flattening ranks.
-The gap $\Delta(Y)$ is one at equality. Matrix products attain the
-\emph{center bound} $M_h$ since the wire opposite leg $i$ has exponent
-$p_i=\sum_{j\ne i}h_j$, so $A=\tfrac12\sum_i p_i-1$.
 
-At $h_i=3/8$ a bit shared by two legs has log price $3/4$.
-Compare $S_N$ with $N^2$ independent scalar multiplications $U_{N^2}$.
-Both have leg dimensions $N^2$ and center bound $N^{9/4}$.
-The three wires give $f(S_N)=(N^{3/4})^3=N^{9/4}$.
-The common index gives $f(U_{N^2})=N^2$.
+More generally, the three legs lie at the tips of a tripod with arm
+lengths $h_i>0$. In the contact tripod \cite[Lemma~3]{vw},
+$\sum_i h_i=1+A$ with $A=(\sum_i1/h_i)^{-1}$. A shared index of
+size $q$ between two sites at distance $d$ is a \emph{wire} of price
+$q^d$. Sending the indices of $Y$ from the center bounds its
+price in terms of its leg dimensions $D_i$, which we may take to be
+flattening ranks. Define the center bound $M_h$ and gap $\Delta$ by
+\[
+ f(Y)\le M_h(Y)=\prod_i D_i^{h_i},\qquad
+ \Delta(Y)=1+\ln\frac{M_h(Y)}{f(Y)} .
+\]
+Matrix products have $\Delta=1$ since the wire opposite leg $i$ has
+exponent $p_i=\sum_{j\ne i}h_j$. At the symmetric placement $h_i=3/8$
+and $A=1/8$.
 
-Taking $r$ copies multiplies price by $r$ and the center bound by $r^{1+A}$,
-adding $A\ln r$ to the gap. How much can a degeneration reduce this
-gap while retaining a fixed fraction of the price?
+Taking $r$ copies multiplies the price by $r$ and the center bound by
+$r^{1+A}$, adding $A\ln r$ to $\Delta$. How far can a degeneration
+reduce this gap while retaining a constant fraction of the price?
 
 \newcommand{\compressionlower}{%
  \frac{r f(S)}{f(V)}\ \gtrsim\
@@ -309,22 +224,24 @@ Both bounds are uniform in the arms and $r\ge1$.
 \end{enumerate}
 \end{theorem}
 
-Since $A\le\rho\le3A$, retaining a constant fraction of $r f(S)$
-in \eR{eq:single} forces $\Delta(V)\gtrsim 1+A\sqrt{\log r}$.
-Appendix~\ref{sec:divergence} proves this by moving the maps inward
-along the arms to bound the cost of mismatched permutations.
-Appendix~\ref{sec:labels} attains the bound by splitting a polynomial
-product. The leading fluctuations cancel because $h_i\rho_i=A$
-on every leg.
+Since $A\le\rho\le3A$, retaining a constant fraction of the price
+forces $\Delta(V)\gtrsim1+A\sqrt{\log r}$. The proof permutes the
+bits of the copy index independently on the three legs. Matching
+permutations preserve the direct sum. Moving the maps inward along
+the arms bounds the contribution of mismatches. For fixed arms and
+bounded output gap the losses accumulate over $\Theta(\log\log r)$
+scales (Appendix~\ref{sec:divergence}). To attain the bound we split
+a polynomial product, targeting leg $i$ with probability $(1-\rho_i)/2$.
+The leading fluctuations cancel because $h_i\rho_i=A$ on each leg
+(Appendix~\ref{sec:labels}).
 
-\section{The cost of converting direct sums}\label{sec:conversion}
-
-For $X^{\oplus a}\unrhd Y^{\oplus b}$, applying \eR{eq:single}
-directly incurs a gap $\Delta(Y)+A\ln b$. Tensoring with the auxiliary
-product lets us compress the output index for \emph{any} $Y$, reducing
-the extra term to $O(1+A\sqrt{\log b})$. In both theorems write
+\paragraph{From compression to conversion.}
+For $X^{\oplus a}\unrhd Y^{\oplus b}$, let $\eta$ be the ratio of the
+input and output prices. Applying \eR{eq:single} directly would charge
+$\Delta(Y)+A\ln b$ for the output gap. Compressing the $b$ copies
+reduces this charge to order $d$, where
 \[
-       \eta=\frac{a f(X)}{b f(Y)},\qquad d=\Delta(Y)+A\sqrt{\log b}.
+ \eta=\frac{a f(X)}{b f(Y)},\qquad d=\Delta(Y)+A\sqrt{\log b}.
 \]
 
 \begin{theorem}[Converting direct sums]\label{thm:conversion}
@@ -338,65 +255,99 @@ If $f(Y)=M_h(Y)$ and $a\ge b$, then for some absolute $\lambda>0$,
 
 \begin{proof}
 Take $K,Z$ from Theorem~\ref{thm:sharp}\,(\ref{lem:labels}) for $b$ copies.
-Set $W=X\otimes K$ and $V=Y\otimes Z$. We will reuse this compression
-whenever several formulas have the same output factor $U_b\otimes Y$.
-For any input count $l$ and extra output $T$ it gives
+Set $W=X\otimes K$ and $V=Y\otimes Z$. Tensor the conversion with $K$,
+then use $U_b\otimes K\unrhd Z$ on the output. For any input count $l$ and
+extra output $T$ the same operation gives
 \begin{equation}\label{eq:compress}
  U_l\otimes X\unrhd T\otimes U_b\otimes Y
  \quad\Longrightarrow\quad U_l\otimes W\unrhd T\otimes V .
 \end{equation}
-Indeed leave $K$ untouched until all outputs are present, then use
-$U_b\otimes K\unrhd Z$. Since $M_h$ and $f$ multiply,
+Since $M_h$ and $f$ multiply,
 \[
  \Delta(V)=\Delta(Y)+\Delta(Z)-1\lesssim d,\qquad
  \frac{a f(W)}{f(V)}=\eta\,\frac{b f(K)}{f(Z)}\lesssim\eta .
 \]
-For $l=a$ and $T=U_1$, \eR{eq:single} and $\rho\ge A$ give the first bound.
-
-To detect a small excess over one, reuse the conversion. Start with
-a demand for $m_0=b^2$ outputs and put $m_{i+1}=a\lceil m_i/b\rceil$.
-For $a>b$, apply the conversion to one factor at a time, in groups
-of $a$ copies, discarding surplus outputs. Then
-\[
- U_{m_k}\otimes X^{\otimes k}\unrhd U_{b^2}\otimes Y^{\otimes k},
- \qquad b^2\le\frac{m_k}{(a/b)^k}\le b^2+\frac b{1-b/a}\le3b^2 .
-\]
-The last inequality uses $a\ge b+1$. Thus rounding costs at most
-a factor three over the entire iteration. Since $\Delta(Y^{\otimes k})=1$,
-the first bound gives, for some absolute $\kappa>0$,
-\[
- 3\eta^k\ge \kappa(1+kz)^c,\qquad z=\frac{\log(a/b)}{A^{-2}+\log b}.
-\]
-Here $(1+A\sqrt{2\log b})^2\le4(1+A^2\log b)$.
-For large $z$, $k=1$ gives \eR{eq:strict} with sufficiently small
-$\lambda$. On the remaining bounded range $z>0$, take
-$k=\lceil Q/z\rceil$ with $\kappa(1+Q)^c\ge6$. Then
-$\ln\eta\ge(\ln2)/k\gtrsim z$, giving \eR{eq:strict} after decreasing
-$\lambda$. For $a=b$ use $\eta\ge1$.
+Take $l=a$ and $T=U_1$ in \eR{eq:compress}. Now \eR{eq:single} and
+$\rho\ge A$ give the first bound. To detect even a small excess over
+one when $\Delta(Y)=1$, repeat the conversion on successive tensor
+factors. The output gap stays fixed while the input count grows.
+Appendix~\ref{sec:divergence} (p.~\pageref{proof:strict}) gives the
+iteration proving \eR{eq:strict}.
 \end{proof}
 
-\begin{proof}[Proof of \eR{eq:batch-lower}]\phantomsection\label{proof:square}
-Take $X=U_1$, $Y=S_N$, $b=r$ and $a=B(S_N^{\oplus r})\ge rN^\omega$.
-At the symmetric placement $A=1/8$ and $f(S_N)=M_h(S_N)=N^\omega$,
-so \eR{eq:strict} gives the claim after rescaling $\lambda$.
-\end{proof}
+\paragraph{The lower bound at every size.}\phantomsection\label{proof:square}
+For a batch of $r$ independent products write
+$\beta^{(r)}(T)=B(T^{\oplus r})/(r\asymrank(T))$.
+Computing the products separately gives $\beta^{(r)}(T)\le\beta(T)$.
+Take $X=U_1$, $Y=S_N$, $b=r$ and $a=B(S_N^{\oplus r})$.
+At the symmetric placement $f(S_N)=M_h(S_N)=N^\omega$.
+Thus $\eta=\beta^{(r)}(S_N)$ and $a/r\ge N^\omega$. By \eR{eq:strict},
+for absolute $\lambda>0$, $c'>1/11\,550$ and all $N,r\ge1$,
+\begin{equation}\label{eq:batch-lower}
+ \beta^{(r)}(S_N)\ \ge\ \left(1+\lambda\frac{\log N}{1+\log r}\right)^{c'} .
+\end{equation}
+Taking $r=1$ gives the lower bound at every size in
+Theorem~\ref{thm:square} for any $1/11\,550<c<c'$. For $N>1$,
+Strassen's speedup theorem
+\cite[Corollary~27]{alman-li} already gives $\beta^{(r)}(S_N)>1$.
+Now even bounded separation requires $r=N^{\Omega(1)}$, and separation
+tending to one requires $r$ to grow faster than every fixed power of $N$.
 
-\paragraph{One conversion constrains many sizes.}
-Repeating a batch of $r\le a$ squares $\lceil a/r\rceil$ times
-and discarding the surplus gives $a$ products at less than twice
-the cost per product. With $n$ scalar multiplications in total,
+\section{Why the square root?}\label{sec:squareroot}
+
+\paragraph{The upper bound.}
+To construct a square product, we repeatedly split a polynomial product.
+The three matrix dimensions grow at random rates. Two ratios determine
+the shape, so at each step we adjust the split proportions to correct
+two errors. Measure size and price in natural logarithms. With $s$ units
+of log size left, we charge for the remaining error by a quadratic
+function. Including its change, a step of duration $h$ costs $h/(2s)$
+in expected log price to first order. Summing gives
+$\tfrac12\ln\ln N+O(1)$, hence the factor $\sqrt{\log N}$.
+
+Two legs see the branch taken at a split. For the third, we encode the
+branch in the slope of a monomial's exponent vector in a bivariate
+polynomial. Reusing this polynomial and trading spare copies for extra
+length in the main polynomial keeps the total communication cost bounded.
+Appendices~\ref{sec:selector} and~\ref{sec:live} prove the construction
+for rectangles (Theorem~\ref{thm:construct}). For squares the asymptotic
+rank is $N^\omega$ and the largest matrix has $N^2$ entries, giving
+the upper bound in Theorem~\ref{thm:square}.
+
+\paragraph{Why compare batches?}
+Strassen's formula reduces one square to seven half-size products.
+More generally, group the scalar products of an outer formula into
+batches of $r$ and pad the last batch. Substituting a formula for $r$
+independent matrix products of side $N$ gives
+\cite{schonhage} \cite[Lemma~5.5]{alman-yu}
+\begin{equation}\label{eq:batch}
+ B(S_{MN})\le
+ \left\lceil\frac{B(S_M)}r\right\rceil B(S_N^{\oplus r}).
+\end{equation}
+A saving on one batch can thus extend to many larger squares.
+How often can this happen?
+
+Fix $X^{\oplus a}\unrhd Y^{\oplus b}$ as in Section~\ref{sec:geometry}.
+Repeat any batch of $r\le a$ squares $\lceil a/r\rceil$ times and
+discard surplus outputs. This gives $a$ products at less than twice
+the cost per product. With $n$ scalar products in total we obtain
 \[
  U_n\otimes X\ \unrhd\ S_N\otimes U_a\otimes X\
                 \unrhd\ S_N\otimes U_b\otimes Y .
 \]
-The common factor $U_b\otimes Y$ lets us compare different sizes $N$.
+All sizes share the factor $U_b\otimes Y$. Compress it by \eR{eq:compress}.
+Now run the polynomial split with several possible stopping sizes.
+Stop when an available formula can complete the product. For suitably
+spaced outputs the formulas can share scalar multiplications
+(Lemma~\ref{lem:pack-nearby}). Too many inexpensive sizes would drive
+the cost below the spectral price. Appendix~\ref{sec:comparison}
+quantifies this argument.
 
 \begin{restatable}[Tensor conversions and batching]{theorem}{conversiontrade}\label{thm:trade}
 At the symmetric placement, for $X^{\oplus a}\unrhd Y^{\oplus b}$,
 put
 \[
- C_j(a)=\min_{r\ge1}\sqrt{1+\ln_+(r/a)}\,
-        \frac{B(S_{2^j}^{\oplus r})}{rP_j},\qquad
+ C_j(a)=\min_{r\ge1}\sqrt{1+\ln_+(r/a)}\,\beta^{(r)}(S_{2^j}),\qquad
  \ln_+ x=\max(0,\ln x).
 \]
 For every interval $I$ of $M$ consecutive positive integers,
@@ -407,37 +358,96 @@ For every interval $I$ of $M$ consecutive positive integers,
 The implicit constant is absolute.
 \end{restatable}
 
-Thus batches up to $a$ carry no penalty. Appendix~\ref{sec:comparison}
-proves the estimate. Appendix~\ref{sec:mean} takes $U_a\unrhd S_{2^m}$
-at $a=B(S_{2^m})$ for Theorem~\ref{thm:mean}.
+Batches up to $a$ carry no penalty. For $r>a$, substitution
+\eR{eq:batch} with the new upper bound transfers the saving to a range
+of larger squares with batches of at most $a$. This is where the
+factor $\sqrt{1+\ln(r/a)}$ enters (Appendix~\ref{sec:comparison},
+p.~\pageref{par:uncap}).
 
-\begin{proof}[Proof of Theorem~\ref{thm:square}]\phantomsection\label{proof:both}
-The every-size bounds are \eR{eq:batch-lower} and Theorem~\ref{thm:construct}.
-Apply \eR{eq:reciprocal} to $U_1\unrhd U_1$, so $\eta=d=1$.
-Since $C_j(1)\le B(S_{2^j})/P_j\lesssim\sqrt j$, for $M\ge2$,
+\begin{proof}[Sharpness in every interval of Theorem~\ref{thm:square}]\phantomsection\label{proof:both}
+We prove the claim for every $n\ge16$ with $N$ a power of two.
+Take $U_1\unrhd U_1$, so $a=b=\eta=d=1$. Put $L=\log n$ and
+let $I$ consist of the integers in $[L,L^2]$.
+By \eR{eq:reciprocal} and integral comparison,
 \[
- \sum_{j=1}^M\frac1{C_j(1)^2}\asymp\ln M,\qquad
- \sum_{\substack{j\le M\\ C_j(1)<u\sqrt j}}\frac1j\lesssim u^2\ln M.
+ \sum_{j\in I}\frac1j\,\frac{j}{C_j(1)^2}\lesssim\ln L,
+ \qquad \sum_{j\in I}\frac1j\gtrsim\ln L .
 \]
-Let $f_k$ be the fraction of $1\le j\le 2^k$ with $C_j(1)<u\sqrt j$.
-Each such $j$ contributes at most $2/j$ to $\sum_{k=1}^K f_k$ by
-geometric summation. Thus $\sum_{k=1}^K f_k\lesssim u^2 K$.
-Choose $u>0$ so the sum is at most $K/100$. Then $f_k>1/10$
-for at most $K/10$ indices $k$.
-
-Only $O(M/\ln M)$ indices in $[M,2M)$ have $C_j(1)<\sqrt M/\ln M$.
-Summing over dyadic blocks gives $O(m/\ln m)$ exceptions.
+Thus the weighted average of $j/C_j(1)^2$ is bounded. Hence some $j\in I$
+has $C_j(1)\gtrsim\sqrt j$. By the definition of the minimum, the
+\emph{same} $N=2^j$ satisfies, for an absolute $c_0>0$,
+\begin{equation}\label{eq:simultaneous}
+ \beta^{(r)}(S_N)\ge c_0\sqrt{\frac{\log N}{1+\log r}}
+ \qquad\text{for every }r\ge1 .
+\end{equation}
+Taking $r=1$ completes the proof.
 \end{proof}
 
-\section{Rectangular products and the middle dimension}\label{sec:matrix}
+In fact $\beta_{2^j}=j^{1/2+o(1)}$ outside a set containing only
+$O(m/\ln m)$ of the first $m$ indices. Appendix~\ref{sec:comparison}
+(p.~\pageref{proof:frequency}) counts the sizes satisfying
+\eR{eq:simultaneous} itself.
 
-Write $\mm uvw$ for multiplication of a $u\times v$ matrix by a
-$v\times w$ matrix, rounding sides up. By cyclic symmetry
-$B(\mm NKN)=B(\mm NNK)$. For $T=\mm{N^a}{N^b}{N^c}$ put $P=\asymrank(T)$
-and let $D$ count the entries in the largest of the three matrices.
-For the natural logs $x\ge y\ge z$ of the integer sides in decreasing
-order, the rectangular exponent formula \cite{rect,avz,vw} gives
-$\ln P=W(x,y,z)$, where
+\paragraph{What would a saving at one size imply?}
+Replace the identity by an optimal formula $U_a\unrhd S_{2^m}$.
+Now $\eta=\beta_{2^m}$ and $d=1$. A smaller value of $\eta$ in
+\eR{eq:reciprocal} forces smaller squares to cost more on average.
+For each $j$ minimize $\beta^{(r)}(S_{2^j})$ over $1\le r\le2^{\omega j}$.
+Let $G_m$ be the geometric mean of these minima for $1\le j\le m$
+with weights proportional to $1/j$.
+
+\begin{restatable}[One square and the cost of batches]{theorem}{batchmean}\label{thm:mean}
+Over every field, $G_m\ge\sqrt2-o(1)$ as $m\to\infty$.
+\begin{enumerate}\renewcommand\labelenumi{(\roman{enumi})}
+\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
+\item For fixed $\delta>0$, if $\beta_{2^m}\le m^{1/2-\delta}$ then
+$G_m\gtrsim_\delta m^{\delta^2}$.
+\item If $G_m=m^{o(1)}$, then
+$\beta_N=\log^{1/2+o(1)} N$ for all large $N$.
+\end{enumerate}
+\end{restatable}
+
+Thus a uniform bound by $C+o(1)$ on the minima requires $C\ge\sqrt2$.
+Even $G_m\le\log^{O(1)}m$ would settle the exponent at every size.
+Appendix~\ref{sec:mean} gives the proof.
+
+\section{When does rank separation emerge?}\label{sec:matrix}
+
+Consider an $N\times K$ by $K\times N$ product. Write $\mm uvw$
+for a $u\times v$ by $v\times w$ product, rounding sides up, and
+$\beta_{u,v,w}=\beta(\mm uvw)$. At $K=\sqrt N$ the separation
+$\beta_{N,K,N}$ lies between $1+\delta$ and $2+o(1)$ for an absolute
+$\delta>0$ (Theorem~\ref{thm:gap} and \cite[Theorem~1.3]{thin}).
+At $K=\sqrt N\,2^{\log^{3/4} N}$ the separation grows without bound.
+It is $O(\log^{1/4}N)$, and a smaller order is possible only on a
+density-zero set of integer values of $\log N$. What determines
+the scale of this change?
+
+For $K=N^\theta$, $0<\theta\le1$, compare the asymptotic rank $P$ of
+$\mm NKN$ with the $N^2$ entries in the output. Measure the distance
+from $\sqrt N$ by $t$. The rectangular exponent formula
+\cite{rect,avz,vw} gives
+\[
+ t=\frac{\log(K/\sqrt N)}{\sqrt{\log N}}
+   =(\theta-1/2)\sqrt{\log N},\qquad
+ \log(P/N^2)=\frac{\max(t,0)^2}{\theta}+O(1).
+\]
+The $O(1)$ allows for rounding. As $t\to-\infty$ the separation tends
+to one. For $|t|\le\epsilon$ it is at least $1+\delta$ for some absolute
+$\epsilon,\delta>0$ (Theorem~\ref{thm:gap}). It stays bounded for
+bounded $t$, but as $t\to\infty$ it diverges even for batches of
+$r=N^{o(1)}$ products. Indeed, for $t>0$ we have $t^2\le t^2/\theta
+\le2t^2$. The next two theorems show how the excess $\log(P/N^2)$
+controls the separation.
+
+\paragraph{The role of the largest matrix.}
+For any matrix product $T$, let $P=\asymrank(T)$ after rounding and
+let $D$ count the entries of the largest matrix. Write
+$\beta_N(a,b,c)=\beta_{N^a,N^b,N^c}$, so by cyclic symmetry
+$\beta_{N,K,N}=\beta_N(1,1,\theta)$ for $K=N^\theta$.
+Let $x\ge y\ge z$ be the natural logs of the integer sides in
+decreasing order. Then $\ln P=W(x,y,z)$ \cite[Theorem~1 and Section~4]{vw},
+where
 \begin{equation}\label{eq:exponent}
  W(x,y,z)=
  \begin{cases}
@@ -445,24 +455,24 @@ $\ln P=W(x,y,z)$, where
  (xy+xz+yz)^2/(4xyz)& z>xy/(x+y).
  \end{cases}
 \end{equation}
-Extend $W$ by symmetry and continuity. The exponent for this shape is
-$\omega(a,b,c)=W(a,b,c)$
-and $N^{\omega(a,b,c)}\le P\lesssim N^{\omega(a,b,c)}$ since rounding
-increases each side by at most a factor of two
-\cite[Theorem~1 and Section~4]{vw}. In the second case, the
-\emph{strict region}, the reciprocals of the three arguments form
-a strict triangle. Here $P>D$, and $\log(P/D)$ controls both bounds.
+Extend $W$ by symmetry and continuity. For $T=\mm{N^a}{N^b}{N^c}$,
+$\omega(a,b,c)=W(a,b,c)$ and $N^{\omega(a,b,c)}\le P\lesssim
+N^{\omega(a,b,c)}$ since rounding increases each side by at most
+a factor of two. In the second case the reciprocals of the arguments
+form a strict triangle. We call this the \emph{strict region}.
+Here $P>D$ and choosing the optimal tripod in \eR{eq:strict} gives
+a lower bound in terms of $\log(P/D)$ (Appendix~\ref{sec:divergence}).
 
 \begin{restatable}[Every shape and every size]{theorem}{overheadperproduct}\label{thm:every}
 Let $T$ be a matrix product with asymptotic rank $P$ and largest matrix
 size $D$. Over every field, for all $r\ge1$ and an absolute $\lambda>0$,
 \[
- B(T^{\oplus r})\ge rP
+ \beta^{(r)}(T)\ge
  \left(1+\lambda\min\left\{\log(P/D),\frac{\log P}{1+\log r}\right\}\right)^{\frac{1}{11\,550}} .
 \]
 In particular, for fixed $(a,b,c)$ in the strict region and all sufficiently large $N$,
 \[
- B(\mm{N^a}{N^b}{N^c})\ge N^{\omega(a,b,c)}(\log N)^{\frac{1}{11\,550}}.
+ B(\mm{N^a}{N^b}{N^c})\ge N^{\omega(a,b,c)}\log^{\frac{1}{11\,550}} N.
 \]
 \end{restatable}
 
@@ -470,15 +480,17 @@ In particular, for fixed $(a,b,c)$ in the strict region and all sufficiently lar
 Let $T$ have asymptotic rank $P$ and largest matrix size $D$.
 If the two largest sides have comparable logarithms, then over every field
 \[
-                       B(T)\le C P\bigl(1+\sqrt{\log(P/D)}\bigr).
+                       \beta(T)\le C\bigl(1+\sqrt{\log(P/D)}\bigr).
 \]
 Here $C$ depends only on the bound on the ratio of these logarithms.
 \end{restatable}
 
-For each fixed shape in the strict region the factor is $O(\sqrt{\log N})$.
-How often can it be smaller? To include batches put
-$H_r(T)=B(T^{\oplus r})/(r\asymrank(T))$ and $H=H_1$.
-Repetition gives $1\le H_r\le H$.
+\paragraph{Which shapes can admit savings?}
+For a fixed strict shape, $\log(P/D)$ grows proportionally to $\log N$.
+Part (i) below fixes the shape and varies the size. Parts (ii) and (iii)
+allow exceptional shapes and give bounds at \emph{every} large size.
+The distinction matters because a set of measure zero in three
+dimensions can contain the entire line $(1,1,\theta)$.
 
 \begin{restatable}[Fixed shapes and exceptional sizes]{theorem}{typicalproducts}\label{thm:fixed}
 Put $T_N=\mm{N^a}{N^b}{N^c}$ and
@@ -486,12 +498,12 @@ $s=\omega(a,b,c)-\max\{a+b,b+c,c+a\}$.
 \begin{enumerate}\renewcommand\labelenumi{(\roman{enumi})}
 \setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}
 \item For every fixed $(a,b,c)$ in the strict region and every field,
-$B(T_N)=\Theta(N^{\omega(a,b,c)}\sqrt{\log N})$ on a set of integer
-values of $\log_2 N$ of positive lower logarithmic density.
+$\beta_N(a,b,c)=\Theta(\sqrt{\log N})$ on a set of integer
+values of $\log N$ of positive lower logarithmic density.
 On a set of natural density one it is
-$N^{\omega(a,b,c)}(\log N)^{1/2+o(1)}$. More precisely, for $M\ge1$,
+$\log^{1/2+o(1)} N$. More precisely, for $M\ge1$,
 \[
- \sum_{j=1}^M\max_{r\ge1}\frac1{(1+s\log r)H_r(T_{2^j})^2}
+ \sum_{j=1}^M\max_{r\ge1}\frac1{(1+s\log r)\beta^{(r)}(T_{2^j})^2}
                \asymp \frac{\log(1+sM)}s .
 \]
 The constants are uniform on compact subsets of $(0,\infty)^3$
@@ -499,76 +511,59 @@ restricted to $s>0$.
 \item For almost every $(a,b,c)$ in the strict region, over every field
 and for all sufficiently large integers $N$,
 \[
- \frac{N^{\omega(a,b,c)}\sqrt{\log N}}{(\log\log N)^{O(1)}}
- \le B(T_N)\lesssim N^{\omega(a,b,c)}\sqrt{\log N}.
+ \frac{\sqrt{\log N}}{\log^{O(1)}\log N}
+ \le \beta_N(a,b,c)\lesssim \sqrt{\log N}.
 \]
-\item For almost every $\beta>1/2$, over every field and for all large integers $N$,
+\item For almost every $\theta>1/2$, over every field and for all large integers $N$,
 \[
- B(\mm NN{N^\beta})\ge N^{\omega(1,1,\beta)}
- \frac{(\log N)^{1/(4\max\{1,\beta\})}}{(\log\log N)^{O(1)}} .
+ \beta_N(1,1,\theta)\ge
+ \frac{\log^{1/(4\max\{1,\theta\})} N}{\log^{O(1)}\log N} .
 \]
 \end{enumerate}
 \end{restatable}
 
-The exceptional shapes in part (ii) could include the entire line
-$(1,1,\beta)$. Part (iii) treats this line separately. A bound valid
-across a range of $\beta$ must pay the full square-root factor.
+Although part (iii) gives a smaller exponent, a bound common to a
+positive-measure set of widths must pay the full square-root factor
+(Appendix~\ref{sec:pack}).
 
 \begin{restatable}[A common bound across middle dimensions]{theorem}{widthatonesize}\label{thm:uniform}
-Suppose that for each $\beta$ in a positive-measure subset of
+Suppose that for each $\theta$ in a positive-measure subset of
 $(1/2,\infty)$, for all sufficiently large $N$,
-$B(\mm NN{N^\beta})=O_\beta(N^{\omega(1,1,\beta)}F(N))$.
+$\beta_N(1,1,\theta)=O_\theta(F(N))$.
 Then $F(N)=\Omega(\sqrt{\log N})$.
 \end{restatable}
 
-\paragraph{The transition at $K=\sqrt N$.}
-For $K=N^\beta$, $0<\beta\le1$, put
-$t=(\beta-1/2)\sqrt{\log_2 N}$. By \eR{eq:exponent},
-\[
- \big(\omega(1,1,\beta)-2\big)\log_2 N
-           =\frac{\max(t,0)^2}{\beta}.
-\]
-For $t>0$ the left side is $s\log_2 N$ in Theorem~\ref{thm:fixed}(i).
-Increasing $\beta$ from $1/2$ by $1/\sqrt{\log_2 N}$ therefore increases
-$N^{\omega(1,1,\beta)}$ by a constant factor.
-
-As $t\to-\infty$, $B(\mm NKN)=(1+o(1))N^2$.
-For $|t|\le\epsilon$, Theorem~\ref{thm:gap} gives
-$B(\mm NKN)\ge(1+\delta)N^{\omega(1,1,\beta)}$ for absolute
-$\epsilon,\delta>0$. At the threshold, combining this with
-\cite[Theorem~1.3]{thin} gives
-\[
- (1+\delta)N^2\le B(\mm N{\sqrt N}N)\le(2+o(1))N^2 .
-\]
-For $t\ge0$, Theorem~\ref{thm:construct} gives
-\[
- B(\mm NKN)\lesssim N^{\omega(1,1,\beta)}(1+t).
-\]
-As $t\to\infty$, Theorem~\ref{thm:every} excludes bounded overhead
-even for $r=N^{o(1)}$ independent products. How often can the
-cost per product grow more slowly than this upper bound?
+\paragraph{Returning to the transition.}
+As $\theta$ decreases to $1/2$, the ratio $P/D$ can grow more
+slowly than any power of $N$. The upper bound is then
+$O(1+t)$ for $t\ge0$. To count exceptions we use the construction
+itself. A polynomial split can leave some dimensions short of the
+target. Theorem~\ref{thm:construct} supplies the missing factors.
+A cheaper completion leaves more independent products to compare,
+tightening the count both for varying shapes and near the threshold
+(Appendices~\ref{sec:exceptions} and~\ref{sec:tracking}).
 
 \begin{restatable}[The transition above $\sqrt N$]{theorem}{batchinghalfwidth}\label{thm:curves}
-Fix $0<\alpha<1$. Set $K=N^\beta=\sqrt N\,2^{(\log_2 N)^\alpha}$.
-If $\alpha\le1/2$, then $B(\mm NKN)=\Theta(N^2)$.
+Fix $0<\alpha<1$. Set $T=\mm NKN$ with $K=\sqrt N\,2^{\log^\alpha N}$.
+If $\alpha\le1/2$, then $\beta(T)=\Theta(1)$ and $B(T)=\Theta(N^2)$.
 
-Suppose $1/2<\alpha<1$. For every sufficiently large $N$,
+If $1/2<\alpha<1$, then $\beta(T)=O(\log^{\alpha-1/2} N)$ for all
+large $N$. For any fixed $C>0$, even when $1\le r\le2^{C\log^{2-2\alpha} N}$
+depends on $N$,
 \[
- B(\mm NKN)=O\bigl(N^{\omega(1,1,\beta)}(\log N)^{\alpha-1/2}\bigr).
+ \beta^{(r)}(T)=o\bigl(\log^{\alpha-1/2} N\bigr)
 \]
-For every fixed $C>0$, allow $1\le r\le2^{C(\log_2 N)^{2-2\alpha}}$
-to depend on $N$. Then
-\[
- B({\mm NKN}^{\oplus r})=o\bigl(rN^{\omega(1,1,\beta)}(\log N)^{\alpha-1/2}\bigr)
-\]
-can hold only along a density-zero set of integer values of $\log_2 N$.
+can hold only along a density-zero set of integer values of $\log N$.
 \end{restatable}
 
-At $\alpha=3/4$ the extra factor is $(\log N)^{1/4}$.
-Appendix~\ref{sec:tracking} gives a quantitative bound. For $0<u\le1$,
-only $O(u\log X)$ powers of two $N\in[X,X^2)$ admit even one
-batch of $r\le2^{\sqrt{\log_2 N}}$ products with cost per product
-at most $uN^{\omega(1,1,\beta)}(\log N)^{1/4}$.
+At $\alpha=3/4$ this gives the $\log^{1/4}N$ scale in the abstract.
+For $0<u\le1$, only $O(u\log X)$ powers of two $N\in[X,X^2)$ admit
+even one batch of $r\le2^{\sqrt{\log N}}$ products with
+$\beta^{(r)}(T)\le u\log^{1/4}N$ (Appendix~\ref{sec:tracking}).
+
+Two questions remain even for squares. Does $\beta_N\ge\log^{1/2-o(1)}N$
+hold at every sufficiently large size? Can exact bilinear formulas
+achieve $\mathrm R(S_N)\le N^\omega\log^{O(1)}N$?
 
 \section*{Lean formalization}
 \addcontentsline{toc}{section}{Lean formalization}
@@ -665,11 +660,11 @@ and \eR{eq:population} pays for each change of scale.
 \node[method] (lo) at (0,0) {\textbf{Compress copies}\\Theorem~\ref{thm:sharp}\\Appendices~\ref{sec:divergence} and~\ref{sec:labels}};
 \node[method] (mid) at (1,0) {\textbf{Share scalar products}\\Lemma~\ref{lem:pack-nearby}\\Appendix~\ref{sec:comparison}, p.~\pageref{lem:pack-nearby}};
 \node[method] (hi) at (2,0) {\textbf{Separate the blocks}\\Lemma~\ref{lem:release}\\Appendix~\ref{sec:selector}, p.~\pageref{lem:release}};
-\node[box] (conv) at (0,1) {\textbf{Repeat a conversion}\\Theorem~\ref{thm:conversion}\\Section~\ref{sec:conversion}, p.~\pageref{thm:conversion}};
+\node[box] (conv) at (0,1) {\textbf{Repeat a conversion}\\Theorem~\ref{thm:conversion}\\Proof of \eR{eq:strict}, p.~\pageref{proof:strict}};
 \node[box] (many) at (1,1) {\textbf{Compare sizes}\\Theorem~\ref{thm:trade}\\Proof on p.~\pageref{proof:trade}};
 \node[box] (gain) at (2,1) {\textbf{Lengthen and balance}\\Lemmas~\ref{lem:lengthen}, \ref{lem:shrink} and~\ref{lem:shape-cost}\\Appendices~\ref{sec:selector} and~\ref{sec:live}};
 \node[result] (all) at (0,2) {\textbf{Every size}\\Batch lower bound\\\eR{eq:batch-lower}, proof on p.~\pageref{proof:square}};
-\node[result] (typ) at (1,2) {\textbf{Sharpness}\\Use the identity map\\Proof on p.~\pageref{proof:both}};
+\node[result] (typ) at (1,2) {\textbf{Sharpness in intervals}\\Use the identity map\\Proof on p.~\pageref{proof:both}};
 \node[result] (up) at (2,2) {\textbf{Every size}\\One-product upper bound\\Theorem~\ref{thm:construct}, p.~\pageref{sec:live}};
 \draw[edgeproof] (lo)--(conv);
 \draw[edgeproof] (conv)--(all);
@@ -681,6 +676,7 @@ and \eR{eq:population} pays for each change of scale.
 
 \medskip
 \noindent\textbf{Batches.}
+The frequency estimates for \eR{eq:simultaneous} are on p.~\pageref{proof:frequency}.
 A saving on one batch extends to an interval of sizes by substitution
 in the upper bound (p.~\pageref{par:uncap}). For Theorem~\ref{thm:mean},
 Appendix~\ref{sec:mean} combines Theorem~\ref{thm:trade} and
@@ -729,7 +725,8 @@ For $U_r\otimes S\unrhd V$, with $\rho_i=A/h_i$ and $\rho=\min_i\rho_i$,
 \[
  \compressionlower,\qquad c>\frac{1}{11\,550}.
 \]
-A label of size $q$ shared by three sites at distances $u_i>0$
+In the appendices we use natural logarithms for size and price
+coordinates unless we specify bits. A label of size $q$ shared by three sites at distances $u_i>0$
 along the arms has log price $G(u)\ln q$, where
 $G(u)=\sum_i u_i-(\sum_i1/u_i)^{-1}$ \cite[Lemma~3]{vw}.
 This holds simultaneously at all distances, with $G(h)=1$.
@@ -812,7 +809,7 @@ Since the linear terms depend only on how much each map receives,
 permuting bits among the maps can affect only the last term.
 
 \begin{proof}[Proof of Theorem~\ref{thm:sharp}\,(\ref{thm:escape})]
-Use base two for log sizes and log prices, keeping $D_0$ unchanged. Take
+Measure sizes and prices in bits in this proof, keeping $D_0$ unchanged. Take
 $t=\rho_1$ and $\nu=\rho_2/(1-t)$, so $\sigma=At(1-t)\asymp A\rho_1$.
 
 By closedness of price sublevels some triple of maps on
@@ -865,13 +862,13 @@ $W\otimes S_+\otimes S_-$. For $U=\sum_{i,j}W_{ij}$, subadditivity gives
 Reserve the linear charge of \eR{eq:radial-code} for each ordinary
 receiver at its final position. At a common fraction $s'$ for an
 ordinary slot, supply $S$ directly at those three sites. Its log
-price is at most $s'\log_2 f(S)$ by joint convexity
+price is at most $s'\log f(S)$ by joint convexity
 \cite[Lemma~3.2]{atg} \cite[Proposition~3.3]{eg}, since it vanishes
 at the center. Including
 unused bits and output delivery, the cost of the slot is at most
 \[
- s'(L+\log_2 f(S))+(1-s')\log_2 M
-                    \le L+\log_2 f(S)+1 .
+ s'(L+\log f(S))+(1-s')\log M
+                    \le L+\log f(S)+1 .
 \]
 Indeed $f(V)\le 2^L f(S)$, $\ln(M/f(V))=D_0-1$ and
 $1-s'\le10^{-4}/D_0$. This input is separate from the network
@@ -970,14 +967,40 @@ it by at least $g/21$, since each group has $21m$ slots.
 
 At the end the retained tensors supply disjoint input pieces at
 the final sites. The remaining cost per slot is at most
-$L+\log_2 f(S)+1$, giving
+$L+\log f(S)+1$, giving
 \[
- \log_2\frac{2^L f(S)}{f(V_0)}+1\ge \frac{gK}{21},\qquad
- K=\frac{\log_2(1+\sigma L/D_0^2)}{22}+O(1).
+ \log\frac{2^L f(S)}{f(V_0)}+1\ge \frac{gK}{21},\qquad
+ K=\frac{\log(1+\sigma L/D_0^2)}{22}+O(1).
 \]
 
 Padding and approximation cost at most two bits in total. This proves
 \eR{eq:single} with \mbox{$c=g/(21\cdot22)>\frac{1}{11\,550}$}.
+\end{proof}
+
+\paragraph{Repeating a conversion.}\phantomsection\label{proof:strict}
+\begin{proof}[Proof of \eR{eq:strict} in Theorem~\ref{thm:conversion}]
+Suppose $X^{\oplus a}\unrhd Y^{\oplus b}$ with $a\ge b$ and
+$f(Y)=M_h(Y)$. Write $\eta=a f(X)/(b f(Y))$.
+To detect a small excess over one, reuse the conversion. Start with
+a demand for $m_0=b^2$ outputs and put $m_{i+1}=a\lceil m_i/b\rceil$.
+For $a>b$, apply the conversion to one factor at a time, in groups
+of $a$ copies, discarding surplus outputs. Then
+\[
+ U_{m_k}\otimes X^{\otimes k}\unrhd U_{b^2}\otimes Y^{\otimes k},
+ \qquad b^2\le\frac{m_k}{(a/b)^k}\le b^2+\frac b{1-b/a}\le3b^2 .
+\]
+The last inequality uses $a\ge b+1$. Thus rounding costs at most
+a factor three over the entire iteration. Since $\Delta(Y^{\otimes k})=1$,
+the first bound gives, for some absolute $\kappa>0$,
+\[
+ 3\eta^k\ge \kappa(1+kz)^c,\qquad z=\frac{\log(a/b)}{A^{-2}+\log b}.
+\]
+Here $(1+A\sqrt{2\log b})^2\le4(1+A^2\log b)$.
+For large $z$, $k=1$ gives \eR{eq:strict} with sufficiently small
+$\lambda$. On the remaining bounded range $z>0$, take
+$k=\lceil Q/z\rceil$ with $\kappa(1+Q)^c\ge6$. Then
+$\ln\eta\ge(\ln2)/k\gtrsim z$, giving \eR{eq:strict} after decreasing
+$\lambda$. For $a=b$ use $\eta\ge1$.
 \end{proof}
 
 \paragraph{Applying the bound to rectangular products.}
@@ -1084,7 +1107,7 @@ $j,o$ changes.
 \end{array}
 \]
 Ignore floors and divide the wire multiplier by its branch
-probability. With $\tau=-\ln(1-\theta)$, the log of this ratio is
+probability. With $\tau=-\ln(1-\theta)$, the natural log of this ratio is
 $2\tau$ on the ordinary branch and $\tau$ on exchange.
 A move targeting the output earns zero.
 
@@ -1125,12 +1148,12 @@ Appendix~\ref{sec:comparison} uses the same inequality with an
 additional product at the leaf.
 
 \paragraph{The choice of moves.}
-Let $n=\lfloor\log_2 r\rfloor$. For $n<5$ take
+Let $n=\lfloor\log r\rfloor$. For $n<5$ take
 $K=U_1$, $Z=U_r$. Otherwise start at $S=2^n$, so interpolation
 fits in the $r$ labels. Halve $S$ until it reaches 8. In each
 halving starting at $S_0$, take
 \[
-     m=\min\{S_0/2,\,2^{\lceil 2\log_2 n\rceil}\},\qquad
+     m=\min\{S_0/2,\,2^{\lceil 2\log n\rceil}\},\qquad
      u_*=\frac{S_0}{2m},\qquad z_i=\frac{1-\rho_i}{2}.
 \]
 Make $m$ decrements of size $u_*$, choosing targets independently
@@ -1221,7 +1244,7 @@ then $\sum_i q_i/(r_i f(W))\le4$.
 \begin{proof}
 Pad $r_i$ to the next power of two $R_i$, put $R_*=\max_iR_i$ and
 take $l_i=R_*/R_i$ copies of each formula. Each slot now uses
-one copy of $W$. Use the first $\log_2 l_i$ bits of the
+one copy of $W$. Use the first $\log l_i$ bits of the
 slot number $s\in\{0,\ldots,R_*-1\}$ to select its output copy. Write $x_{si},y_{si},z_{si}$
 for the three maps in slot $s$ of an approximating restriction,
 with the outputs for different $i$ in disjoint spaces. At $t\ne0$
@@ -1238,7 +1261,7 @@ $s$ for each negative triple, namely $j,k\le i$ with at least one
 strict inequality.
 
 For one such triple split the slots by their common prefix of length
-$\log_2 l$, where $l=\min(l_i,l_j,l_k)$. Each group sees
+$\log l$, where $l=\min(l_i,l_j,l_k)$. Each group sees
 $l_i/l,l_j/l,l_k/l$ copies on its three legs. By the center bound,
 the price of the subtraction is at most
 \[
@@ -1279,7 +1302,7 @@ With $d_l(v)=\sum_{k\ne l}v_k$, put $\kappa=w-\max_l d_l(v)\asymp A^2$
 by \eR{eq:zeta}. We prove the more general estimate
 \begin{equation}\label{eq:ray}
  \sum_{i\in I}\max_{r\ge1}
- \frac{1}{(1+A^2\ln_+(r/a))H_r(T(iv))^2}
+ \frac{1}{(1+A^2\ln_+(r/a))\beta^{(r)}(T(iv))^2}
  \ \lesssim\ \eta^2\frac{d^2}{A^2}\ln(1+A^2M/d^2).
 \end{equation}
 For $v=(1,1,1)\ln2$ this implies Theorem~\ref{thm:trade}.
@@ -1405,7 +1428,7 @@ $|p\cdot L(d,O-z)|\lesssim |Qb|\le\sqrt{b^t Qb}$.
 Return to the conversion parameters $\eta,d$ of Section~\ref{sec:conversion}.
 First restrict the maximum to $r\le a$. Put $B_0=S d^2/A^2$ for a
 large fixed $S$ and $L_*=\ln(1+M/B_0)$. We may suppose $M$ large
-and $B_0/M$ small, as otherwise $H_r,\eta\ge1$ suffice.
+and $B_0/M$ small, as otherwise $\beta^{(r)},\eta\ge1$ suffice.
 Drop $i<C_0\ln M$ at cost $O(\ln M)=O(B_0 L_*)$ and let $J$ be the
 first remaining index. Write
 \[
@@ -1699,7 +1722,7 @@ at continuing states, since $|\partial_y F_0|\le\|\chi'\|_\infty\le\epsilon$.
 The term $-\lambda\partial_y/2$ accounts for the clock.
 
 Take $h=(\ln2)\lfloor R^{1/40}/\ln2\rfloor$ and use bias $b=\nabla\ln U$
-with $r_j=r_*=2^{\lceil30\log_2 M\rceil}$ throughout. Thus one may
+with $r_j=r_*=2^{\lceil30\log M\rceil}$ throughout. Thus one may
 use $M^{-10}$ for the mesh error in \eR{eq:phase}.
 For $|t|,|x|=O(M)$ we have $m\gtrsim M^{-2}$ by \eR{eq:ray-k}.
 Both $R,m$ stay comparable over changes of size $O(h)$ by their
@@ -1754,7 +1777,7 @@ at size $S'$ are restored exactly at each phase boundary.
 Intermediate lengths stay positive by monotonicity.
 
 \paragraph{Removing the cap on the batch size.}\label{par:uncap}
-Write $D_j'$ for the minimum overhead with $r\le a$.
+Write $D_j'$ for the minimum separation per product with $r\le a$.
 For any $r$ put $k=1+\lceil\ln_+(r/a)/w\rceil$.
 For $k\le i\le2k$, $a$ copies of a formula for $T(iv)$ have at least
 $r$ scalar positions. Substitute batches of $r$ products at $j$,
@@ -1762,8 +1785,8 @@ padding once and cropping the rounded sides. Theorem~\ref{thm:construct}
 and $\ln(\asymrank(T(iv))/D_{\rm leg})=i\kappa+O(1)$ for the largest
 leg dimension $D_{\rm leg}$ give
 \[
- D_{j+i}'\lesssim H(T(iv))H_r(T(jv))
-       \lesssim\sqrt{1+A^2\ln_+(r/a)}\,H_r(T(jv)).
+ D_{j+i}'\lesssim \beta(T(iv))\beta^{(r)}(T(jv))
+       \lesssim\sqrt{1+A^2\ln_+(r/a)}\,\beta^{(r)}(T(jv)).
 \]
 For $k>M$ the terms in \eR{eq:ray} cost $O(M/(1+A^2 M))$ in total.
 A value above $v_0>0$ witnessed by $k\le M$ implies
@@ -1774,12 +1797,52 @@ $k\le\ell$. Integrating the counts over $v_0$ and using the capped
 bound on the extended interval proves \eR{eq:ray}.
 \end{proof}
 
+\paragraph{How often is the square bound sharp?}\phantomsection\label{proof:frequency}
+Fix a field. For every integer $K\ge1$, at least $9/10$ of the integers
+$1\le k\le K$ have the following property. At least $9/10$ of the
+indices $1\le j\le 2^k$ satisfy \eR{eq:simultaneous} at $N=2^j$
+simultaneously for all $r$, with a common absolute $c_0>0$.
+Moreover, $\beta_{2^j}=j^{1/2+o(1)}$ outside a set containing only
+$O(m/\ln m)$ of the first $m$ positive integers $j$.
+
+\begin{proof}
+Apply \eR{eq:reciprocal} to $U_1\unrhd U_1$, so $\eta=d=1$.
+Since $C_j(1)\le \beta_{2^j}\lesssim\sqrt j$, for $M\ge2$,
+\[
+ \sum_{j=1}^M\frac1{C_j(1)^2}\asymp\ln M,\qquad
+ \sum_{\substack{j\le M\\ C_j(1)<u\sqrt j}}\frac1j\lesssim u^2\ln M.
+\]
+Thus for sufficiently small fixed $u>0$ the indices with
+$C_j(1)\ge u\sqrt j$ have positive lower logarithmic density.
+Let $f_k$ be the fraction of $1\le j\le 2^k$ with $C_j(1)<u\sqrt j$.
+Each such $j$ contributes at most $2/j$ to $\sum_{k=1}^K f_k$ by
+geometric summation. Thus $\sum_{k=1}^K f_k\lesssim u^2 K$.
+Choose an absolute $u>0$ so the sum is at most $K/100$. Then $f_k>1/10$
+for at most $K/10$ indices $k$. At every index $j$ with
+$C_j(1)\ge u\sqrt j$, the definition of $C_j(1)$ gives the claimed
+bound for every $r$ with a common $c_0>0$.
+
+On $[M,2M)$, \eR{eq:reciprocal} bounds the sum of $C_j(1)^{-2}$ by
+$O(\ln M)$. Hence only $O(M/\ln M)$ indices there have
+$C_j(1)<\sqrt M/\ln M$. Summing over dyadic blocks gives
+$O(m/\ln m)$ exceptions. At every remaining index use
+$C_j(1)\le\beta_{2^j}\lesssim\sqrt j$.
+\end{proof}
+
 \section{From average batch costs to one square}\label{sec:mean}
+
+For the weighted geometric mean in Theorem~\ref{thm:mean}, set
+\[
+ P_j=2^{\omega j},\qquad
+ b_j=\min_{1\le r\le P_j}\beta^{(r)}(S_{2^j}),\qquad
+ G_m=\left(\prod_{j=1}^m b_j^{1/j}\right)^{1/Z_m},\qquad
+ Z_m=\sum_{j=1}^m\frac1j .
+\]
 
 \batchmean*
 
 \begin{proof}
-Write $g(j)=B(S_{2^j})/P_j$ for the overhead of one square.
+Write $g(j)=\beta_{2^j}$ for the separation of one square.
 Put $F_m=\sum_{j=1}^m(\ln b_j)/j$, so $\ln G_m=F_m/Z_m$.
 Take $n=i+k$ with $i=\lfloor n/2\rfloor$, $k=\lceil n/2\rceil$.
 For $n\ge2$ a batch attaining $b_k$ in \eR{eq:batch} gives
@@ -1879,7 +1942,7 @@ sector of its part. They fit by summing the lengths.
 
 Suppress the strict triangular block as on p.~\pageref{sec:split-rule}.
 The wire now forces the readers to agree on a sector.
-At each boundary $\alpha/\beta$ put $\ell(i,j)=\beta i-\alpha(i+j)$.
+At each boundary $p_*/d_*$ put $\ell(i,j)=d_*i-p_*(i+j)$.
 Let $h,r$ indicate whether the held and reader sectors lie above it.
 For held and reader vectors $w,y,z$ with $w+y=z$ the weights sum to
 \[
@@ -2090,8 +2153,8 @@ we recover a factor $2^{2200}$ in length.
 
 For a large fixed $d_0$ take $R_0$ sufficiently large after $d_0$.
 At halving $j=n-u$ put $D_j=\min(d_0+j,R)$ and take
-$r_j=2^{\lceil6\log_2 D_j\rceil}$ moves of size $M_R(u)/(2r_j)$.
-These are integers since $2^{u-2202\log_2R}$ divides $M_R(u)$.
+$r_j=2^{\lceil6\log D_j\rceil}$ moves of size $M_R(u)/(2r_j)$.
+These are integers since $2^{u-2202\log R}$ divides $M_R(u)$.
 Successive meshes within a stage divide with ratio at most four.
 
 Divide the $m$ halvings of stage $R$ evenly up to rounding among
@@ -2372,22 +2435,22 @@ spacing condition is
 Fix a compact interval $J\subset(1/2,\infty)$ and put $x=\ln N$.
 We prove
 \[
- \int_J\frac{d\beta}{H(\mm NN{N^\beta})}\lesssim_J x^{-1/2}.
+ \int_J\frac{d\theta}{\beta_N(1,1,\theta)}\lesssim_J x^{-1/2}.
 \]
 Divide $J$ into $O_J(\sqrt x)$ intervals of length at most $1/\sqrt x$.
 On one centered at $\gamma$, use the optimal arms for $(1,1,\gamma)$.
-For $T=\mm NN{N^\beta}$, \eR{eq:tangent} gives
+For $T=\mm NN{N^\theta}$, \eR{eq:tangent} gives
 $f(T)\asymp\asymrank(T)$ throughout the interval.
 All arms and $1-p_3$ are bounded below on $J$. Thus a grid of step
 $L/x$ for a large fixed $L=L(J)$ meets \eR{eq:step} with $Q=1$,
 since the rounded log width grows by at least $L-\ln2$. Applying
 Lemma~\ref{lem:pack-nearby} with $W=U_1$ and $r_i=B(T_i)$ bounds
-the sum of $1/H(T_i)$ on each translate of the grid by $O_J(1)$.
+the sum of $1/\beta(T_i)$ on each translate of the grid by $O_J(1)$.
 Integrating over one step gives $O_J(1/x)$ per interval.
 
 Choose $J$ meeting the given set in positive measure. On a subset
 of positive measure a single integer $M$ bounds both the implied
-constant and the starting size, by countable union. There $H\le MF(N)$
+constant and the starting size, by countable union. There $\beta_N(1,1,\theta)\le MF(N)$
 for $N\ge M$. Integrating gives $F(N)\gtrsim\sqrt{\log N}$.
 \end{proof}
 
@@ -2402,14 +2465,14 @@ independent products to complete the missing wires.
 As before, $T(x)$ has log sides $x$ before rounding. Let $v$ have
 positive coordinates whose reciprocals form a strict triangle.
 
-\begin{lemma}[Counting products of bounded overhead]\label{lem:count}
-Let $D=\lfloor M/(\log M)^3\rfloor$ for large $M$, and take a block
+\begin{lemma}[Counting products of bounded separation]\label{lem:count}
+Let $D=\lfloor M/\log^3 M\rfloor$ for large $M$, and take a block
 $[J,J+D)$ with $M\le J<2M$. Consider a list of $n$ products $T(x_i)$
-with integer indices $j_i$ in the block and $H(T(x_i))\le L$.
+with integer indices $j_i$ in the block and $\beta(T(x_i))\le L$.
 \begin{enumerate}\setlength{\itemsep}{2pt}
 \item \emph{Varying exponent.} Take $v=(1,1,\gamma)\ln2$,
-$\gamma>1/2$, and $x_i=j_i(1,1,\beta_i)\ln2$ with
-$|\beta_i-\gamma|\le\sqrt D/M$. Choose at most one $\beta_i$
+$\gamma>1/2$, and $x_i=j_i(1,1,\theta_i)\ln2$ with
+$|\theta_i-\gamma|\le\sqrt D/M$. Choose at most one $\theta_i$
 in each grid cell of length $1/M$. The $j_i$ may coincide.
 \item \emph{Two varying exponents.} Take $v=(1,b,c)\ln2$ and
 $x_i=j_i(1,b_i,c_i)\ln2$ with $|b_i-b|,|c_i-c|\le\sqrt D/M$.
@@ -2417,7 +2480,7 @@ Choose at most one pair $(b_i,c_i)$ per square grid cell of side $1/M$.
 \end{enumerate}
 Uniformly on compact subsets of the indicated directions,
 \[
- n\ \le\ (\log M)^{O(1)}
+ n\ \le\ \log^{O(1)} M
  \begin{cases}
  L^{2\max\{1,\gamma\}}&\text{in case 1},\\
  L\sqrt D&\text{in case 2}.
@@ -2430,9 +2493,9 @@ Uniformly on compact subsets of the indicated directions,
 \begin{proof}[Proof of Theorem~\ref{thm:fixed}]\phantomsection\label{sec:directions}
 For (i) apply \eR{eq:ray} to the identity $U_1\unrhd U_1$ and
 $v=(a,b,c)\ln2$, so $A^2\asymp s$. For the reverse bound take $r=1$.
-Theorem~\ref{thm:construct} gives $H(T_{2^j})\lesssim\sqrt{1+sj}$ by rounding.
+Theorem~\ref{thm:construct} gives $\beta(T_{2^j})\lesssim\sqrt{1+sj}$ by rounding.
 Sum $1/(1+sj)$ by integral comparison. The two density statements
-now follow exactly as on p.~\pageref{proof:both}. In particular the
+now follow exactly as on p.~\pageref{proof:frequency}. In particular the
 constant-factor lower bound there holds for every $r$ simultaneously,
 with $\sqrt j$ replaced by $\sqrt{j/(1+s\log r)}$ at each fixed shape.
 
@@ -2440,11 +2503,11 @@ For the remaining lower bounds cover $[M,2M)$ by $O(\log^3 M)$
 blocks. Choose $A$ sufficiently large on each compact set of
 directions. The upper bound follows from Theorem~\ref{thm:construct}.
 For (ii) and (iii) first set $a=1$. Divide a compact box of pairs
-$(b,c)$ or an interval on the line $(1,\beta)$ into boxes of side
+$(b,c)$ or an interval on the line $(1,\theta)$ into boxes of side
 $\sqrt D/M$, then into cells of side $1/M$. In each index block
-mark a cell if some product there has overhead at most
+mark a cell if some product there has separation at most
 \[
- L=(\log M)^{-A}
+ L=\log^{-A} M
  \begin{cases}
  \sqrt M &\text{in the plane},\\
  M^{1/(4\max\{1,\gamma\})}&\text{on the line}
@@ -2456,10 +2519,10 @@ Take one witness per marked cell. A box has $\asymp D$ cells
 in the plane and $\asymp\sqrt D$ on the line. Cases 2 and 1 bound
 the fraction marked, respectively, by
 \[
- (\log M)^{O(1)}\,L/\sqrt D,\qquad
- (\log M)^{O(1)}\,L^{2\max\{1,\gamma\}}/\sqrt D .
+ \log^{O(1)} M\,L/\sqrt D,\qquad
+ \log^{O(1)} M\,L^{2\max\{1,\gamma\}}/\sqrt D .
 \]
-Including all the index blocks, both are $O((\log M)^{-2})$ for
+Including all the index blocks, both are $O(\log^{-2} M)$ for
 large enough $A$. Apply Borel--Cantelli over dyadic $M$ and exhaust
 the directions by countably many compact boxes. Crop to the preceding
 power of two, losing a bounded factor. This works for all large real
@@ -2525,7 +2588,7 @@ $n\ge\sqrt D$ in case 2. There is one matrix product $C$ such
 that for each $\sqrt D\le t\le2\sqrt D$, the degeneration
 in \eR{eq:yield} is possible with
 \begin{equation}\label{eq:return}
- Y\ \ge\ (\log D)^{-O(1)}
+ Y\ \ge\ \log^{-O(1)} D
  \begin{cases}
  n^{1/(2\max\{1,\gamma\})}/\sqrt D&\text{in case 1},\\
  n/D&\text{in case 2}.
@@ -2635,7 +2698,7 @@ At a hit with $|Z|\le3\ell$, the residual $d=w_i-G$ satisfies
 has positive comparable coordinates and $W(d)=p\cdot d+O(1)$
 by \eR{eq:tangent}. Theorem~\ref{thm:construct} gives
 $B(T(d))\lesssim e^{p\cdot d}\sqrt m$.
-Use $r_*=2^{\lceil30\log_2 D\rceil}$ moves per halving and
+Use $r_*=2^{\lceil30\log D\rceil}$ moves per halving and
 $k\asymp D$ halvings in whole phases, enough for all tests.
 Start at $S=2^{2k}$, adding the phase totals backwards from nearly
 equal lengths summing to $2^k+1$ as on p.~\pageref{sec:transfer}.
@@ -2654,7 +2717,7 @@ $p\cdot q=\Omega(M)$, \eR{eq:completion} with $F_i=1$ gives
 \]
 Here the completion costs only a power of $\log D$ beyond the
 tangent price. The earlier bound \cite[Theorem~1.4]{thin} would
-cost $2^{O((\log m)^2)}$.
+cost $2^{O(\log^2 m)}$.
 Writing $B_0$ for the logarithm of the case-dependent factor in
 \eR{eq:return}, we need the expectation to be at least
 $\exp(B_0-O(\log\ell))$. Here $-\ell/2\le B_0\le O(1)$.
@@ -2982,7 +3045,7 @@ For bounded $u$ the threshold upper bound of
 
 \batchinghalfwidth*
 
-We bound the average reciprocal overhead of the best allowed batch.
+We bound the mean reciprocal separation for the best allowed batch at each size.
 The two long sides may differ.
 
 \begin{lemma}[Average reciprocal cost]\label{lem:tracking}
@@ -2995,22 +3058,22 @@ where $C,\epsilon>0$. For $N=2^j$ put
 \]
 Uniformly for integer caps $B_*\ge1$,
 \[
- \frac1M\sum_{M\le j<2M}\max_{1\le r\le B_*}\frac1{H_r(T_j)}
+ \frac1M\sum_{M\le j<2M}\max_{1\le r\le B_*}\frac1{\beta^{(r)}(T_j)}
        \lesssim \frac1{1+s(M)}+\sqrt{\frac{\log B_*}{M}} .
 \]
 \end{lemma}
 
 By \eR{eq:exponent}, for $N=2^j$ even with $j$ real,
 \[
- \log_2\frac{\asymrank(T_j)}{N^2}
+ \log\frac{\asymrank(T_j)}{N^2}
  =\frac{j(c_j-\kappa)^2}{abc_j}+O(1)=\frac{s(j)^2}{abc_j}+O(1).
 \]
 On $[M,2M)$ the derivative bounds give $s(j)\asymp s(M)$ and
-$c_j\to\kappa$. Theorem~\ref{thm:construct} gives $H(T_j)\lesssim1+s(M)$.
+$c_j\to\kappa$. Theorem~\ref{thm:construct} gives $\beta(T_j)\lesssim1+s(M)$.
 If $\log B_*=O(M/(1+s(M))^2)$, Markov's inequality in
 Lemma~\ref{lem:tracking} gives, for $0<u\le1$,
 \[
- \#\{M\le j<2M:\ j\in\mathbb Z,\ \min_{1\le r\le B_*}H_r(T_j)
+ \#\{M\le j<2M:\ j\in\mathbb Z,\ \min_{1\le r\le B_*}\beta^{(r)}(T_j)
                         \le u(1+s(M))\}=O(uM).
 \]
 
@@ -3019,11 +3082,10 @@ Take $a=b=1$ and $s(j)=j^{\alpha-1/2}$. Then
 $js'(j)/s(j)=\alpha-1/2$. The upper bound above gives the claim
 for one product, including $\Theta(N^2)$ by flattening when $\alpha\le1/2$.
 
-For $\alpha>1/2$ put $M=\log_2 X$ and take
+For $\alpha>1/2$ put $M=\log X$ and take
 $B_*=2^{C(2M)^{2-2\alpha}}$ rounded down. This covers all allowed
 batches on the block and satisfies the cap since
-$M/(1+s(M))^2\asymp M^{2-2\alpha}$. As
-$\asymrank(T_j)\asymp N^{\omega(1,1,\beta)}$, the count above bounds
+$M/(1+s(M))^2\asymp M^{2-2\alpha}$. The count above bounds
 the number of exceptional sizes in $[X,X^2)$. Sum over dyadic blocks
 in $j$ and let $u$ tend to zero to obtain density zero.
 \end{proof}
@@ -3046,7 +3108,7 @@ whereas $\Pi e_3=e_3+O(1/K)$. Thus $\ell$ measures the imbalance
 of the long sides and $\ell_w(e_3)=1$.
 
 \paragraph{One run.}
-Use $r_*=2^{\lceil30\log_2 M\rceil}$ moves per halving and draw targets
+Use $r_*=2^{\lceil30\log M\rceil}$ moves per halving and draw targets
 independently from $z'=z+\xi a_0$ for small $|\xi|$. At any halving
 boundary $1\le u\lesssim M$, \eR{eq:occupation} with $J=O(M^{-29})$
 gives $G=L(z',T)$ up to $O(M^{-14})$ in second moment norm.
@@ -3093,7 +3155,7 @@ gain error. This proves \eR{eq:width-strip}.
 \begin{proof}[Proof of Lemma~\ref{lem:tracking}]
 The derivative bounds give $s(j)\asymp s(M)$ and $s(j)=O(j^{1/2-\epsilon})$
 on $[M,2M)$. Take $K=\sqrt M/s(M)$ and $D=\lfloor cM\rfloor$
-with $c>0$ sufficiently small. Assume $\sqrt D/K$ is large, as otherwise $H_r\ge1$ suffices.
+with $c>0$ sufficiently small. Assume $\sqrt D/K$ is large, as otherwise $\beta^{(r)}\ge1$ suffices.
 
 Write $T_j=T(x_j)$ with $x_j=j(a,b,c_j)\ln2$.
 Cover the block by windows of $\lceil K\sqrt D\rceil$ indices
@@ -3113,7 +3175,7 @@ $\rho_1,\rho_2\asymp1$. Hence $A\asymp1/K$, $h_i=A/\rho_i\asymp1/K$
 for $i=1,2$ and $p_3=h_1+h_2\asymp1/K$.
 
 At each index choose a batch size $b_i\le B_*$ minimizing
-$H_{b_i}(T_i)$. Write $F_i=b_i e^{p\cdot x_i}/B(T_i^{\oplus b_i})$
+$\beta^{(b_i)}(T_i)$. Write $F_i=b_i e^{p\cdot x_i}/B(T_i^{\oplus b_i})$
 and let $\bar F$ be the mean in the window. For $e_3=(0,0,1)$
 and a sufficiently large constant $C_0$, put
 \[
@@ -3121,7 +3183,7 @@ and a sufficiently large constant $C_0$, put
  w_i=q-x_i,\quad \tau_i=p\cdot w_i .
 \]
 We have $2D\le\tau_i\lesssim D$, $|\ell_w(w_i)|\lesssim\sqrt D$ and
-$F_i\asymp1/H_{b_i}(T_i)$ by \eR{eq:tangent}, since $x_i-iv=O(\sqrt D)$.
+$F_i\asymp1/\beta^{(b_i)}(T_i)$ by \eR{eq:tangent}, since $x_i-iv=O(\sqrt D)$.
 We may suppose $\bar F\ge1/D$. We show below how to realize
 \eR{eq:yield} with these $w_i$, $A_{\rm in}=\lceil e^{p\cdot q}\rceil$
 and a common matrix product $C$, with

@@ -292,7 +292,7 @@ theorem uncap_all {a : ℕ} {w b d K C η : ℝ} {G : ℕ → ℝ} {H : ℕ → 
   · intro J M hJ
     exact uncap_choices hJ hw hb hd hC hη hg hh (hcap J (3*M) hJ) hshift q hq
 
-/-- Specialization to the identity conversion in Theorem 3.2.
+/-- Specialization to the identity conversion in Theorem 3.1.
 The capped input on every interval concerns only one square at a time. -/
 theorem square_moment {w K C : ℝ} {H : ℕ → ℕ → ℝ}
     (hw : 0 < w) (hC : 0 ≤ C) (hh : ∀ j r : ℕ, 1 ≤ j → 1 ≤ r → 1 ≤ H j r)

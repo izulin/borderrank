@@ -11,7 +11,7 @@ variable {K : Type u} [Field K] [Infinite K] {h : Arms}
 namespace Geometry
 variable (G : Geometry K)
 
-/-- Theorem 3.1, first part. -/
+/-- Theorem 2.2, first part. -/
 theorem conversion (hu : h.t ≤ h.u) (hv : h.t ≤ h.v)
     {X Y : Tensor K} {a b : ℕ} (ha : 0 < a) (hb : 0 < b)
     (fx : 0 < (G.point h).f X) (fy : 0 < (G.point h).f Y) (c : Conv a X b Y) :
@@ -22,7 +22,7 @@ theorem conversion (hu : h.t ≤ h.u) (hv : h.t ≤ h.v)
   exact (G.point h).system.conversion h.Apos h.A_le_t exp_pos_tripod escapeFactor_pos
     labelFactor_pos esc lab ha hb fx fy c
 
-/-- Theorem 3.1, strict inequality with an absolute choice of λ. -/
+/-- Theorem 2.2, strict inequality with an absolute choice of λ. -/
 theorem strict :
     ∃ l : ℝ, 0 < l ∧ ∀ {K : Type u} [Field K] [Infinite K] (G : Geometry K)
       {h : Arms}, h.t ≤ h.u → h.t ≤ h.v →

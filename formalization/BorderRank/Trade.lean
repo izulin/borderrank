@@ -31,7 +31,7 @@ def Capped (C : ℝ) : Prop :=
 def uncapped (B C : ℝ) :=
   (1+1+rate⁻¹+(B*√(1+4*1+2/rate)+1)^2)*(1+6*C)
 
-/-- Theorem 3.2 from the capped inequality, with a maximum over all
+/-- Theorem 3.1 from the capped inequality, with a maximum over all
 integer batch sizes attained separately at each side. -/
 theorem trade (hc : 0 ≤ C) (hB : 0 ≤ B) (hu : DyadicUpper K B) (ht : s.Capped C)
     {X Y : Tensor K} {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
@@ -121,7 +121,7 @@ namespace Geometry
 variable [Infinite K] (G : Geometry K)
 include G
 
-/-- All three conclusions of Theorem 1.2, using one capped estimate. -/
+/-- All three conclusions of Theorem 3.2, using one capped estimate. -/
 theorem batch_mean (hc : 0 ≤ C) (hB : 0 < B) (hu : DyadicUpper K B)
     (ht : (G.point symmetric).Capped C) {b : ℕ → ℝ}
     (h : BestBatch rate (overhead K) b) :

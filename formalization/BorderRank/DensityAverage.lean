@@ -252,7 +252,7 @@ theorem universal_mean_finite (hA : 0 < A) (hB : 0 < B) (hD : 0 ≤ D)
   refine ⟨2*T+2*C, by positivity, fun m hm => ?_⟩
   linarith [hpaired m,log_octave hC hm hg hsum]
 
-/-- The first assertion of Theorem 1.2, in liminf form. -/
+/-- The first assertion of Theorem 3.2, in liminf form. -/
 theorem universal_mean (hA : 0 < A) (hB : 0 < B) (hD : 0 ≤ D)
     (hc : 0 < c) (hc' : c ≤ 1/2) (hC : 0 ≤ C)
     (hb : ∀ j : ℕ, 1 ≤ j → 1 ≤ b j)

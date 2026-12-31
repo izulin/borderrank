@@ -88,7 +88,7 @@ theorem price_pos (s : Contact K symmetric) (a j r : ℕ) (hr : 1 ≤ r) :
   unfold unitCost
   positivity
 
-/-- Theorem 3.2, including attainment of the minimum without a batch cap. -/
+/-- Theorem 3.1, including attainment of the minimum without a batch cap. -/
 theorem trade :
     ∃ L : ℝ, 0 < L ∧ ∀ {K : Type u} [Field K] [Infinite K]
       (s : Contact K symmetric) {X Y : Tensor K} {a b : ℕ}, 1 ≤ a → 1 ≤ b →

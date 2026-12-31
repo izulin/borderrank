@@ -6,12 +6,12 @@ import BorderRank.Established
 
 /-! # Arithmetic Tensor Geometry at Finite Size
 
-Statements in manuscript order. The integer-valued function
+Statements of the main results. The integer-valued function
 `borderRank` computes geometric border rank by extending the input field
 to its algebraic closure. Generic tensor conversions are written over
 the coefficient field of the degeneration.
 
-Theorem 3.2 is `trade` in AvailableTensor, Theorem 4.2 is
+Theorem 3.1 is `trade` in AvailableTensor, Theorem 4.2 is
 `all_rectangles` in AvailableUnsorted, and the quadratic case of
 Theorem 4.5 and second part of Theorem J.1 are `quadratic` and
 `threshold_tail` in AvailableRemaining, all in this namespace. -/
@@ -23,7 +23,7 @@ set_option autoImplicit false
 set_option maxHeartbeats 1800000
 universe u
 
-/-- Theorem 1.1, including the exceptional sizes and the circuit consequence. -/
+/-- Every-size bounds and Appendix C. See `square_rank_separation` in V2 for Theorem 1.1. -/
 theorem squares :
     ∃ c C : ℝ, 1/11550 < c ∧ 0 < C ∧ ∃ N₀ : ℕ,
       ∀ {K : Type u} [Field K],
@@ -55,7 +55,7 @@ theorem batch_bound :
         borderRank (batch r (square K n)) :=
   available.batch_bound.{u}
 
-/-- Theorem 1.2. -/
+/-- Theorem 3.2. -/
 theorem batches :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {K : Type u} [Field K],
     ∃ b : ℕ → ℝ, BestBatch rate (perCopy K) b ∧
@@ -90,7 +90,7 @@ theorem compression (K : Type) [Field K] [Infinite K] (h : Arms) :
       s.gap Z ≤ labelFactor * (1+h.A*√(log r))) :=
   ⟨exponent_gt,escapeFactor_pos,labelFactor_pos,Escapes.compress (placed_escape K h)⟩
 
-/-- Theorem 3.1, including the strict bound for a center-tight output. -/
+/-- Theorem 2.2, including the strict bound for a center-tight output. -/
 theorem conversion :
     1/11550 < exponent ∧ 0 < conversionFactor exponent escapeFactor labelFactor ∧
     ∃ l : ℝ, 0 < l ∧ ∀ {K : Type} [Field K] [Infinite K] (h : Arms),

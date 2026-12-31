@@ -43,7 +43,7 @@ def Labels (A C : ℝ) : Prop :=
   ∀ b : ℕ, 0 < b → ∃ X V, 0 < S.f X ∧ 0 < S.f V ∧ S.conv b X 1 V ∧
     b*S.f X ≤ C*S.f V ∧ S.gap V ≤ C*(1+A*√(log b))
 
-/-- The first assertion of Theorem 3.1 with the implicit constant displayed. -/
+/-- The first assertion of Theorem 2.2 with the implicit constant displayed. -/
 theorem conversion (hA : 0 < A) (ht : A ≤ t) (hc : 0 < c) (hK : 0 < K)
     (hC : 0 < C) (esc : S.Escape A t c K) (labels : S.Labels A C)
     (ha : 0 < a) (hb : 0 < b) (fx : 0 < S.f X) (fy : 0 < S.f Y)
@@ -154,7 +154,7 @@ theorem iterate_conversion (hA : 0 < A) (ht : A ≤ t) (hc : 0 < c) (hK : 0 < K)
 
 end System
 
-/-- The strict form of Theorem 3.1. The same lam works over every field
+/-- The strict form of Theorem 2.2. The same lam works over every field
 and placement for fixed constants in the two compression bounds. -/
 theorem strict_conversion {c K C : ℝ} (hc : 0 < c) (hK : 0 < K) (hC : 0 < C) :
     ∃ lam : ℝ, 0 < lam ∧ ∀ {T : Type u} (S : System T) {A t : ℝ},

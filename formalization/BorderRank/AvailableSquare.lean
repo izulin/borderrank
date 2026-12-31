@@ -10,7 +10,7 @@ universe u v
 set_option autoImplicit false
 set_option maxHeartbeats 1400000
 
-/-- Theorem 3.2 for every contact spectrum. The trade inequality only
+/-- Theorem 3.1 for every contact spectrum. The trade inequality only
 needs Li's semidirect sum law, which holds for any such spectrum. -/
 theorem trade_contacts :
     ∃ L : ℝ, 0 < L ∧ ∀ {K : Type u} [Field K] [Infinite K]

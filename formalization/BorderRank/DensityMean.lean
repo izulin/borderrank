@@ -147,7 +147,7 @@ def MeanMoment (g b : ℕ → ℝ) (C : ℝ) : Prop :=
   ∀ m : ℕ, 1 ≤ m → ∑ j ∈ Icc 1 m, 1 / b j ^ 2 ≤
     C * g m ^ 2 * Real.log (2 + m)
 
-/-- Finite form of Theorem 1.2(i), valid even for δ≥1/2 if the antecedent
+/-- Finite form of Theorem 3.2(i), valid even for δ≥1/2 if the antecedent
 can hold. The multiplicative constant is explicit. -/
 theorem saving_forces_large_mean (hb : ∀ j : ℕ, 1 ≤ j → 1 ≤ b j)
     (hc : 0 ≤ C) (ht : MeanMoment g b C) (hm : 1 ≤ m) (hg : 1 ≤ g m)

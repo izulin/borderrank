@@ -80,7 +80,7 @@ theorem BestBatch.meanMoment (h : BestBatch w H b) (hw : 0 ≤ w)
     ((div_le_one hp).mpr hle))
   simpa [heq,reciprocal,he] using hE j r hj hr
 
-/-- The first lower bound of Theorem 1.2 using only the single-square
+/-- The first lower bound of Theorem 3.2 using only the single-square
 moment and the individual lower and upper bounds, plus substitution. -/
 theorem BestBatch.universal (h : BestBatch w H b) (hw : 0 ≤ w)
     (hA : 0 < A) (hB : 0 < B) (hc : 0 < c) (hc' : c ≤ 1/2) (hC : 0 ≤ C)

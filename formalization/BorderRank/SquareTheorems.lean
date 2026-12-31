@@ -3,7 +3,7 @@ import BorderRank.TripodStrategy
 import BorderRank.TripodTarget
 import BorderRank.HeatStep
 
-/-! # Theorems 1.1, 1.2 and 3.2
+/-! # Theorems 1.1, 3.1 and 3.2
 The local drift inequality, the finite game, its integer split schedule,
 the common denominator construction and the sharing argument are all
 discharged here. The only inputs over the coefficient field are the
@@ -38,7 +38,7 @@ theorem square_theorem :
   obtain ⟨_,hb,t⟩ := stopping
   exact ⟨c,C,hc,hC,N₀,fun G => ⟨h G,G.density hb t⟩⟩
 
-/-- Theorem 1.2, including existence of the minimizing sequence. -/
+/-- Theorem 3.2, including existence of the minimizing sequence. -/
 theorem batch_theorem :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {K : Type u} [Field K] [Infinite K], Geometry K →
     ∃ b : ℕ → ℝ, BestBatch rate (overhead K) b ∧
@@ -57,7 +57,7 @@ theorem batch_theorem :
   obtain ⟨b,h⟩ := bestBatch_exists rate_pos.le (overhead K)
   exact ⟨b,h,G.batch_mean hc hb hu (hl G) h⟩
 
-/-- Theorem 3.2. There is no restriction on the maximizing batch size. -/
+/-- Theorem 3.1. There is no restriction on the maximizing batch size. -/
 theorem trade_theorem :
     ∃ L : ℝ, 0 < L ∧ ∀ {K : Type u} [Field K] [Infinite K] (G : Geometry K),
     let s := G.point symmetric

@@ -57,3 +57,58 @@ replaying V2
 Final V2 kernel replay passed.
 
 The local Lake audit matched the clean build for all 103,065 declarations.
+
+2026-12-31   Theorem 1.1 interval bound, incremental check
+
+SHA-256 of the two Lean sources rebuilt in this check
+5d485e2f05404b3ec650983cfc8a9dc8216b40a6d5595dcd26b5da0c96f28bad  V2.lean
+180a0357fc1e9346309bd563d92586af8f01a16315f15ee353388368900ab860  Audit.lean
+
+Lean 4.35.0-rc2 rebuilt V2 and Audit using the 2,569 unchanged proof
+dependencies in .lake/checked. The audit covered V2 and those dependencies.
+The kernel replay below checked V2 with its imports already built.
+The clean build and --fresh replay above refer to the earlier version.
+
+Axiom audit passed for 103072 declarations in 2570 modules.
+'BorderRank.Manuscript.uniform_square_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.separation_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.separation_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+leanchecker -v V2
+replaying V2
+Kernel replay passed.
+
+2026-12-31   Theorem 1.1 and circuit consequences after the main-text rewrite
+
+Lean 4.35.0-rc2. The 11 edited BorderRank modules, V2 and Audit were
+recompiled. The other 2,558 project and library modules came from the
+previously checked build. All 588 BorderRank modules are reachable
+from V2. The audit below checks all 2,570 modules in its proof closure.
+The fresh kernel replay includes V2 and its imports.
+
+SHA-256 of the entry points and the corresponding manuscript
+6db1868d36b4333238dcae62800118d6059976d54c3727752197a9b44cf308ee  V2.lean
+e971682ba272d4e8fcd2c0f96be4c44092f3899222b99115efe5db90fc0bd5fc  Audit.lean
+a124886c0772587568e925067cdabbe0f869f84f6d78a2093b6b884c46879743  ../main.tex
+8ba1cddaab8515a636ee96d67620c1c19bef5186265bcf4b8d241ef3231b8454  ../main.pdf
+
+Axiom audit passed for 103084 declarations in 2570 modules.
+'BorderRank.Manuscript.uniform_square_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.uniform_square_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.interval_harmonic_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.interval_of_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.separation_indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.separation_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.separation_interval_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.perCopy_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.sharp_square_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.separation_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.square_rank_separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.multiplications_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Circuit.MultipliesPointwise.multiplies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.multiplications_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BorderRank.Manuscript.no_uniform_circuit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+leanchecker --fresh -v V2
+replaying V2 with --fresh
+Fresh kernel replay passed.
